@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Check 8 · 静电力平衡交互演示</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+
+      --p-color: #e11d48;
+      --x-color: #0284c7;
+      --z-color: #2563eb;
+      --y-pos: #d97706;
+      --y-neg: #7c3aed;
+      --res-color: #0d9488;
+      --ok-color: #16a34a;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --err-color: #dc2626;
+      --accent: #2563eb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top left, #eef4ff 0%, var(--bg) 45%, #f2f8f7 100%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 18px 16px 40px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      letter-spacing: 0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover {
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(320px, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Canvas Card */
+    .canvas-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-soft);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .status-pill.eq {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #86efac;
+    }
+
+    .status-pill.unbalanced {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .status-pill.close {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .canvas-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+      border-color: #15803d;
+    }
+
+    .btn-warn {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .btn-warn:hover {
+      background: #fde68a;
+    }
+
+    .btn.active-toggle {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .svg-wrap {
+      position: relative;
+      background:
+        linear-gradient(to right, rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+        #fcfdff;
+      background-size: 24px 24px;
+    }
+
+    svg#scene {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .svg-hint {
+      position: absolute;
+      left: 14px;
+      bottom: 10px;
+      font-size: 0.74rem;
+      color: var(--subtle);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(4px);
+    }
+
+    .scale-tag {
+      position: absolute;
+      right: 14px;
+      bottom: 10px;
+      font-size: 0.74rem;
+      color: var(--subtle);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    /* Legend bar below SVG */
+    .legend {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 4px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+
+    .swatch.dashed {
+      background: repeating-linear-gradient(to right, currentColor 0, currentColor 5px, transparent 5px, transparent 8px);
+      height: 3px;
+    }
+
+    /* Right Panel */
+    .panel-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--subtle);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 10px;
+    }
+
+    .slider-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .slider-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"].y-slider {
+      accent-color: var(--y-pos);
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--subtle);
+      margin-top: 4px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+    }
+
+    .preset-btn.trap {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .preset-btn.trap:hover {
+      background: #fee2e2;
+    }
+
+    .preset-btn.answer {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .preset-btn.answer:hover {
+      background: #dcfce7;
+    }
+
+    .mini-sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .mini-sliders {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-slider-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    /* Layer Toggles */
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .toggle-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--muted);
+    }
+
+    .toggle-chip input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-chip:has(input:checked) {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: var(--text);
+    }
+
+    /* Force Metrics */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .metric .label {
+      font-size: 0.74rem;
+      color: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .metric .val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .metric .sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .metric.highlight-ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .metric.highlight-err {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .callout {
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      border: 1px solid;
+    }
+
+    .callout.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout.info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .callout.ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    /* Walkthrough Panel */
+    .step-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .step-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .step-pill:hover {
+      border-color: #93c5fd;
+    }
+
+    .step-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .step-pill.done {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .step-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px;
+      min-height: 225px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .step-card h3 {
+      font-size: 1.04rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-card p {
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .math-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.94rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eq-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.04rem;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      margin: 0 2px;
+      font-size: 0.95em;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 1.5px solid #334155;
+      padding: 0 4px 2px;
+    }
+
+    .frac > span:last-child {
+      padding: 2px 4px 0;
+    }
+
+    .cancel {
+      position: relative;
+      color: #94a3b8;
+    }
+
+    .cancel::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      top: 50%;
+      border-top: 1.8px solid #ef4444;
+      transform: rotate(-18deg);
+    }
+
+    .sqrt {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .sqrt-body {
+      border-top: 1.3px solid currentColor;
+      padding: 0 2px;
+      margin-left: 1px;
+    }
+
+    .notation-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .notation-toggle button {
+      border: none;
+      background: transparent;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .notation-toggle button.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .step-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Comparison table for trap */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .compare-card {
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .compare-card.bad {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .compare-card.good {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    /* Quiz Panel */
+    .quiz-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .quiz-item h4 {
+      font-size: 0.9rem;
+      margin-bottom: 9px;
+      color: var(--text);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 6px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text);
+    }
+
+    .quiz-opt:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .quiz-opt.correct {
+      border-color: #4ade80;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      border-color: #f87171;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .quiz-feedback.bad {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Problem recap collapsible */
+    .recap {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .recap strong {
+      color: var(--text);
+    }
+
+    .recap summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .recap-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .recap-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Pulse animation for equilibrium */
+    @keyframes eqPulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.1; transform: scale(1.22); }
+    }
+
+    .eq-ring {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: eqPulse 1.8s ease-in-out infinite;
+    }
+
+    .vector-transition {
+      transition: opacity 0.25s ease;
+    }
+
+    /* Small mistake diagram modal-like strip */
+    .mistake-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mini-sq {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.74rem;
+    }
+
+    .mini-sq svg {
+      width: 118px;
+      height: 106px;
+      display: block;
+      margin: 0 auto 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>
+          <span class="badge">QUICK CHECK 8</span>
+          正方形四点电荷 · 静电力平衡交互演示
+        </h1>
+        <p>拖动滑块、切换分步讲解，或点击「释放 P」看看它到底会不会动</p>
+      </div>
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="walkthrough">📖 分步讲解</button>
+        <button class="mode-tab" data-mode="explore">🎛 自由实验</button>
+        <button class="mode-tab" data-mode="quiz">✅ 巩固小测</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left: Interactive SVG Stage -->
+      <section class="card">
+        <div class="canvas-header">
+          <div id="statusPill" class="status-pill eq">
+            <span class="status-dot"></span>
+            <span id="statusText">已平衡！F_net = 0</span>
+          </div>
+          <div class="canvas-actions">
+            <button id="releaseBtn" class="btn btn-primary">▶ 释放 P 测试</button>
+            <button id="resetPosBtn" class="btn hidden">↺ 放回左下角</button>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="scene" viewBox="0 0 580 510" aria-label="四个点电荷受力分析交互图">
+            <defs>
+              <marker id="arr-x" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+              <marker id="arr-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="arr-res" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+              </marker>
+              <marker id="arr-y-pos" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+              </marker>
+              <marker id="arr-y-neg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+              <marker id="arr-net" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+              </marker>
+              <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.16" />
+              </filter>
+            </defs>
+
+            <!-- Square geometry & distance guides -->
+            <g id="layer-geometry"></g>
+
+            <!-- Parallelogram helper for vector addition -->
+            <g id="layer-parallelogram" class="vector-transition"></g>
+
+            <!-- Force vectors acting on P -->
+            <g id="layer-vectors" class="vector-transition"></g>
+
+            <!-- P motion trail when released -->
+            <polyline id="p-trail" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.55" points="" />
+
+            <!-- Charges -->
+            <g id="layer-charges"></g>
+
+            <!-- Dynamic labels on vectors -->
+            <g id="layer-labels"></g>
+          </svg>
+          <div class="svg-hint" id="svgHint">提示：F₀ = k·Q_P·q / l² 表示单个侧边力的大小</div>
+          <div class="scale-tag" id="scaleTag">比例：真实等比</div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:#0284c7;"></span>F_PX (X→P)</span>
+          <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>F_PZ (Z→P)</span>
+          <span class="legend-item"><span class="swatch" style="background:#0d9488;"></span>F_合 (X与Z合力)</span>
+          <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>F_PY (Y斥力) / <span style="color:#7c3aed;font-weight:600;">引力</span></span>
+          <span class="legend-item"><span class="swatch dashed" style="color:#dc2626;"></span>F_net (总合力)</span>
+        </div>
+      </section>
+
+      <!-- Right: Dynamic Control / Teaching Panel -->
+      <aside class="card">
+        <!-- MODE 1: Step-by-Step Walkthrough -->
+        <div id="panel-walkthrough" class="panel-body">
+          <div class="section-title">
+            <span>讲解步骤</span>
+            <div class="notation-toggle" title="切换库仑定律常数写法">
+              <button data-notation="k" class="active">用 k 简写</button>
+              <button data-notation="eps">用 4πε₀</button>
+            </div>
+          </div>
+
+          <div class="step-nav" id="stepNav">
+            <button class="step-pill active" data-step="0">1. 定位</button>
+            <button class="step-pill" data-step="1">2. 拉力</button>
+            <button class="step-pill" data-step="2">3. 合力</button>
+            <button class="step-pill" data-step="3">4. 正负</button>
+            <button class="step-pill" data-step="4">5. 计算</button>
+          </div>
+
+          <div class="step-card" id="stepContent"></div>
+
+          <div class="step-footer">
+            <button class="btn" id="prevStepBtn">← 上一步</button>
+            <span style="font-size:0.8rem;color:var(--subtle);" id="stepCounter">第 1 / 5 步</span>
+            <button class="btn btn-primary" id="nextStepBtn">下一步 →</button>
+          </div>
+
+          <div class="callout warn" id="stepTip"></div>
+        </div>
+
+        <!-- MODE 2: Free Exploration Lab -->
+        <div id="panel-explore" class="panel-body hidden">
+          <div>
+            <div class="section-title">调节电荷 Y（单位：q）</div>
+            <div class="control-box">
+              <div class="slider-row">
+                <span class="slider-label">Y 的电荷量 Q_Y</span>
+                <span class="slider-value" id="qyDisplay" style="color:var(--y-pos);">+2.83 q (+2√2 q)</span>
+              </div>
+              <input type="range" id="qySlider" class="y-slider" min="-3" max="5" step="0.01" value="2.8284" />
+              <div class="range-ticks">
+                <span>−3q</span>
+                <span>−q</span>
+                <span>0</span>
+                <span>+√2 q</span>
+                <span>+2√2 q</span>
+                <span>+5q</span>
+              </div>
+              <div class="presets">
+                <button class="preset-btn" data-qy="-1">−q（负电）</button>
+                <button class="preset-btn" data-qy="1">+q</button>
+                <button class="preset-btn trap" data-qy="1.41421356">+√2 q（常见错答!）</button>
+                <button class="preset-btn answer" data-qy="2.82842712">+2√2 q（正确答案）</button>
+                <button class="preset-btn" data-qy="4">+4q</button>
+              </div>
+            </div>
+
+            <div class="mini-sliders">
+              <div class="mini-slider-card">
+                <div class="slider-row" style="margin-bottom:4px;">
+                  <span style="font-size:0.78rem;font-weight:700;">正方形边长 l</span>
+                  <span style="font-size:0.8rem;font-family:monospace;font-weight:700;" id="lDisplay">1.00 l₀</span>
+                </div>
+                <input type="range" id="lSlider" min="0.8" max="1.35" step="0.05" value="1" />
+              </div>
+              <div class="mini-slider-card">
+                <div class="slider-row" style="margin-bottom:4px;">
+                  <span style="font-size:0.78rem;font-weight:700;">P 的电荷 Q_P</span>
+                  <span style="font-size:0.8rem;font-family:monospace;font-weight:700;" id="qpDisplay">1.00 Q₀</span>
+                </div>
+                <input type="range" id="qpSlider" min="0.5" max="2" step="0.1" value="1" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">显示图层</div>
+            <div class="toggles">
+              <label class="toggle-chip"><input type="checkbox" id="chkSide" checked /> F_PX 与 F_PZ</label>
+              <label class="toggle-chip"><input type="checkbox" id="chkRes" checked /> 合力 F_合 + 辅助线</label>
+              <label class="toggle-chip"><input type="checkbox" id="chkY" checked /> F_PY (Y 的力)</label>
+              <label class="toggle-chip"><input type="checkbox" id="chkNet" checked /> 总合力 F_net</label>
+              <label class="toggle-chip"><input type="checkbox" id="chkDist" checked /> 边长 l / √2 l / 45°</label>
+              <label class="toggle-chip"><input type="checkbox" id="chkXZFlip" /> 反转 X,Z 为 +q</label>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">实时受力数值（以当前基础 F₀ 为单位）</div>
+            <div class="metrics">
+              <div class="metric">
+                <div class="label"><span style="color:#0284c7;">●</span> F_PX = F_PZ</div>
+                <div class="val" id="mSide">1.00 F₀</div>
+                <div class="sub">距离 = l，除以 l²</div>
+              </div>
+              <div class="metric">
+                <div class="label"><span style="color:#0d9488;">●</span> X 与 Z 的合力</div>
+                <div class="val" id="mRes">1.41 F₀</div>
+                <div class="sub">√2 × 1.00 F₀（↗ 45°）</div>
+              </div>
+              <div class="metric">
+                <div class="label"><span id="mYDot" style="color:#d97706;">●</span> F_PY（Y 对 P）</div>
+                <div class="val" id="mY">1.41 F₀</div>
+                <div class="sub" id="mYSub">距离 √2 l → 除以 2l²</div>
+              </div>
+              <div class="metric highlight-ok" id="mNetCard">
+                <div class="label">● 总合力 F_net</div>
+                <div class="val" id="mNet">0.00 F₀</div>
+                <div class="sub" id="mNetSub">P 保持静止平衡</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout info" id="exploreInsight">
+            试试点击「<strong>+√2 q（常见错答!）</strong>」再点「释放 P 测试」，看看为什么少了那个 2 倍就会失衡！
+          </div>
+        </div>
+
+        <!-- MODE 3: Mini Quiz -->
+        <div id="panel-quiz" class="panel-body hidden">
+          <div class="section-title">概念巩固（3 道小检查）</div>
+
+          <div class="quiz-item" data-qid="q1">
+            <h4>1. 为什么答案是 +2√2 q，而不是 +√2 q？</h4>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-ok="false">A. 因为 X 和 Z 一共有 2 个电荷，所以直接乘 2</button>
+              <button class="quiz-opt" data-ok="true">B. 因为 Y 在对角线上，距离是 √2 l，平方后力减弱一半，电量要再补 2 倍</button>
+              <button class="quiz-opt" data-ok="false">C. 因为正方形有 4 条边，公式里要除以 2</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-qid="q2">
+            <h4>2. 如果把正方形边长 l 扩大为原来的 2 倍（Q_P 不变），Y 要平衡 P 需带多少电？</h4>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-ok="true">A. 还是 +2√2 q（完全不变）</button>
+              <button class="quiz-opt" data-ok="false">B. 变成 4 × 2√2 q = +8√2 q</button>
+              <button class="quiz-opt" data-ok="false">C. 变成一半 +√2 q</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-qid="q3">
+            <h4>3. 如果 X 和 Z 都改成带正电 +q（P 仍为正电），那 Y 要带什么电才能让 P 平衡？</h4>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-ok="false">A. 仍然是 +2√2 q</button>
+              <button class="quiz-opt" data-ok="true">B. 变成 −2√2 q（负电，把 P 往右上拉回来）</button>
+              <button class="quiz-opt" data-ok="false">C. 变成 −√2 q</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="btn" id="resetQuizBtn" style="align-self:flex-start;">↺ 重置小测</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Collapsible original question recap -->
+    <details class="recap">
+      <summary>📄 查看原题（Quick Check 8）中英文题面</summary>
+      <div class="recap-body">
+        <div>
+          <p><strong>Point charges P, X, Y and Z</strong> are placed at the vertices of a square. P carries a positive charge while X and Z carry the same amount of negative charge. P is in equilibrium at the moment shown. Neglect the effect of gravity.</p>
+          <p style="margin-top:6px;"><strong>(a)</strong> Draw the free-body diagram of P and label the forces as <em>F</em><sub>PX</sub>, <em>F</em><sub>PY</sub> and <em>F</em><sub>PZ</sub>. Hence determine the type of charge carried by Y.</p>
+          <p><strong>(b)</strong> Suppose X and Z each carry a charge of −<em>q</em>. Find the charge of Y.</p>
+        </div>
+        <div>
+          <p>点电荷 P、X、Y、Z 位于正方形的四个顶点。P 带正电荷，X 和 Z 带等量的负电荷。图示时刻 P 处于平衡状态（忽略重力影响）。</p>
+          <p style="margin-top:6px;"><strong>(a)</strong> 画出 P 的受力分析图并标注各力为 <em>F</em><sub>PX</sub>、<em>F</em><sub>PY</sub> 和 <em>F</em><sub>PZ</sub>，从而判断 Y 所带电荷的种类。</p>
+          <p><strong>(b)</strong> 设 X 和 Z 各带电荷 −<em>q</em>，求 Y 所带的电荷。</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    (() => {
+      const SQRT2 = Math.SQRT2;
+      const EQ_QY = 2 * SQRT2; // 2.82842712
+
+      // State
+      const state = {
+        mode: 'walkthrough', // walkthrough | explore | quiz
+        step: 0,
+        notation: 'k', // k | eps
+        qy: EQ_QY,     // in units of q
+        lScale: 1.0,   // visual & physics side length multiplier
+        qpScale: 1.0,  // P charge multiplier
+        xzSign: -1,    // -1 (original: -q) | +1 (quiz thought experiment: +q)
+        showSide: true,
+        showRes: true,
+        showY: true,
+        showNet: true,
+        showDist: true,
+        // Release animation
+        animating: false,
+        animId: null,
+        pOffset: { x: 0, y: 0 },
+        pVel: { x: 0, y: 0 },
+        trail: [],
+      };
+
+      // Base square center & half-side in SVG coordinates
+      const CX = 305;
+      const CY = 232;
+      const BASE_HALF = 86;
+      const BASE_ARROW = 82; // pixels for 1.0 * F0 (at l=1, Qp=1)
+
+      // DOM refs
+      const svgEl = document.getElementById('scene');
+      const layerGeo = document.getElementById('layer-geometry');
+      const layerPara = document.getElementById('layer-parallelogram');
+      const layerVec = document.getElementById('layer-vectors');
+      const layerCharges = document.getElementById('layer-charges');
+      const layerLabels = document.getElementById('layer-labels');
+      const pTrail = document.getElementById('p-trail');
+      const scaleTag = document.getElementById('scaleTag');
+      const svgHint = document.getElementById('svgHint');
+      const statusPill = document.getElementById('statusPill');
+      const statusText = document.getElementById('statusText');
+
+      const releaseBtn = document.getElementById('releaseBtn');
+      const resetPosBtn = document.getElementById('resetPosBtn');
+
+      const modeTabs = document.querySelectorAll('.mode-tab');
+      const panels = {
+        walkthrough: document.getElementById('panel-walkthrough'),
+        explore: document.getElementById('panel-explore'),
+        quiz: document.getElementById('panel-quiz'),
+      };
+
+      // Explore controls
+      const qySlider = document.getElementById('qySlider');
+      const qyDisplay = document.getElementById('qyDisplay');
+      const lSlider = document.getElementById('lSlider');
+      const lDisplay = document.getElementById('lDisplay');
+      const qpSlider = document.getElementById('qpSlider');
+      const qpDisplay = document.getElementById('qpDisplay');
+      const chkSide = document.getElementById('chkSide');
+      const chkRes = document.getElementById('chkRes');
+      const chkY = document.getElementById('chkY');
+      const chkNet = document.getElementById('chkNet');
+      const chkDist = document.getElementById('chkDist');
+      const chkXZFlip = document.getElementById('chkXZFlip');
+      const exploreInsight = document.getElementById('exploreInsight');
+
+      const mSide = document.getElementById('mSide');
+      const mRes = document.getElementById('mRes');
+      const mY = document.getElementById('mY');
+      const mYSub = document.getElementById('mYSub');
+      const mYDot = document.getElementById('mYDot');
+      const mNet = document.getElementById('mNet');
+      const mNetSub = document.getElementById('mNetSub');
+      const mNetCard = document.getElementById('mNetCard');
+
+      // Walkthrough controls
+      const stepNavBtns = document.querySelectorAll('.step-pill');
+      const stepContent = document.getElementById('stepContent');
+      const stepTip = document.getElementById('stepTip');
+      const stepCounter = document.getElementById('stepCounter');
+      const prevStepBtn = document.getElementById('prevStepBtn');
+      const nextStepBtn = document.getElementById('nextStepBtn');
+      const notationBtns = document.querySelectorAll('.notation-toggle button');
+
+      function svgNode(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function clearEl(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function getCoords() {
+        const h = BASE_HALF * (0.82 + 0.18 * state.lScale);
+        const X = { x: CX - h, y: CY - h };
+        const Y = { x: CX + h, y: CY - h };
+        const Z = { x: CX + h, y: CY + h };
+        const P0 = { x: CX - h, y: CY + h };
+        const P = { x: P0.x + state.pOffset.x, y: P0.y + state.pOffset.y };
+        return { h, X, Y, Z, P0, P };
+      }
+
+      // Compute exact dimensionless forces in units of base F0 (at l=1, Qp=1, q=1)
+      // Returns vectors in SVG screen coords (x right, y down)
+      function computeForcesAt(P, X, Y, Z, sidePx) {
+        const safeVec = (src, chargeSignAndMag) => {
+          const dx = P.x - src.x;
+          const dy = P.y - src.y;
+          const distPx = Math.hypot(dx, dy);
+          // convert px distance to relative units of l (where sidePx at lScale=1 is 1)
+          const rUnit = Math.max(distPx / (sidePx / state.lScale), 0.32);
+          // F = (Qp * charge) / r^2, positive = repulsion (away from src)
+          const mag = (state.qpScale * chargeSignAndMag) / (rUnit * rUnit);
+          const ux = dx / Math.max(distPx, 1e-4);
+          const uy = dy / Math.max(distPx, 1e-4);
+          return { fx: mag * ux, fy: mag * uy, mag: Math.abs(mag), distUnit: rUnit };
+        };
+
+        // P is always +Qp
+        const fpx = safeVec(X, state.xzSign); // if X is -1, repulsion is negative -> attraction
+        const fpz = safeVec(Z, state.xzSign);
+        const fpy = safeVec(Y, state.qy);
+        const fres = { fx: fpx.fx + fpz.fx, fy: fpx.fy + fpz.fy };
+        fres.mag = Math.hypot(fres.fx, fres.fy);
+        const fnet = { fx: fres.fx + fpy.fx, fy: fres.fy + fpy.fy };
+        fnet.mag = Math.hypot(fnet.fx, fnet.fy);
+        return { fpx, fpz, fpy, fres, fnet };
+      }
+
+      function getCurrentVisibility() {
+        if (state.mode === 'walkthrough') {
+          const s = state.step;
+          return {
+            side: s >= 1,
+            res: s >= 2,
+            para: s >= 2,
+            y: s >= 3,
+            net: false,
+            dist: s === 0 || s === 2 || s === 4,
+            highlightP: s === 0,
+            highlightDiag: s === 2 || s === 4,
+            ghostY: s === 3 || s === 4 ? false : true,
+          };
+        }
+        return {
+          side: state.showSide,
+          res: state.showRes,
+          para: state.showRes,
+          y: state.showY,
+          net: state.showNet,
+          dist: state.showDist,
+          highlightP: false,
+          highlightDiag: state.showDist,
+          ghostY: false,
+        };
+      }
+
+      function fmtNum(v, d = 2) {
+        return Math.abs(v) < 0.005 ? '0.00' : v.toFixed(d);
+      }
+
+      function formatQyText(qy) {
+        const eps = 0.04;
+        if (Math.abs(qy - EQ_QY) < eps) return '+2√2 q (≈ +2.83q)';
+        if (Math.abs(qy + EQ_QY) < eps) return '−2√2 q (≈ −2.83q)';
+        if (Math.abs(qy - SQRT2) < eps) return '+√2 q (≈ +1.41q)';
+        if (Math.abs(qy + SQRT2) < eps) return '−√2 q (≈ −1.41q)';
+        if (Math.abs(qy) < 0.015) return '0 q（不带电）';
+        return `${qy > 0 ? '+' : '−'}${Math.abs(qy).toFixed(2)} q`;
+      }
+
+      function drawArrow(parent, x1, y1, x2, y2, color, markerId, width = 3.2, dashed = false) {
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 6) return;
+        const attrs = {
+          x1, y1, x2, y2,
+          stroke: color,
+          'stroke-width': width,
+          'stroke-linecap': 'round',
+          'marker-end': `url(#${markerId})`,
+        };
+        if (dashed) attrs['stroke-dasharray'] = '7 5';
+        parent.appendChild(svgNode('line', attrs));
+      }
+
+      function drawLabelPill(parent, x, y, text, color, bg = 'rgba(255,255,255,0.92)') {
+        const w = Math.max(42, text.length * 8.2 + 14);
+        const h = 21;
+        const g = svgNode('g', { transform: `translate(${x}, ${y})` });
+        g.appendChild(svgNode('rect', {
+          x: -w / 2, y: -h / 2, width: w, height: h,
+          rx: 6, fill: bg, stroke: color, 'stroke-width': 1.2,
+          opacity: 0.96,
+        }));
+        const t = svgNode('text', {
+          x: 0, y: 4.2, 'text-anchor': 'middle',
+          fill: color, 'font-size': '11.5', 'font-weight': '700',
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+        });
+        t.textContent = text;
+        g.appendChild(t);
+        parent.appendChild(g);
+      }
+
+      function render() {
+        clearEl(layerGeo);
+        clearEl(layerPara);
+        clearEl(layerVec);
+        clearEl(layerCharges);
+        clearEl(layerLabels);
+
+        const { h, X, Y, Z, P0, P } = getCoords();
+        const sidePx = 2 * h;
+        const vis = getCurrentVisibility();
+
+        // In walkthrough steps 0-2, display equilibrium qy behind the scenes, but hide Y vector until step 3
+        const savedQy = state.qy;
+        const effectiveQy = state.mode === 'walkthrough' ? (state.xzSign === -1 ? EQ_QY : -EQ_QY) : state.qy;
+        state.qy = effectiveQy;
+        const forces = computeForcesAt(P, X, Y, Z, sidePx);
+        state.qy = savedQy;
+
+        // Determine uniform arrow scaling so vectors stay proportional & never clip
+        const maxComp = Math.max(
+          vis.side ? Math.max(forces.fpx.mag, forces.fpz.mag) : 0,
+          vis.res ? forces.fres.mag : 0,
+          vis.y ? forces.fpy.mag : 0,
+          vis.net ? forces.fnet.mag : 0,
+          1.0
+        );
+        const maxAllowedPx = 175;
+        const autoScale = Math.min(1, maxAllowedPx / (maxComp * BASE_ARROW));
+        const pxPerUnit = BASE_ARROW * autoScale;
+
+        // Also express readouts relative to CURRENT side force F0 = Qp / l^2
+        const f0Now = state.qpScale / (state.lScale * state.lScale);
+        const isAtStart = Math.hypot(state.pOffset.x, state.pOffset.y) < 1;
+
+        scaleTag.textContent = autoScale < 0.99
+          ? `已等比缩放 ${Math.round(autoScale * 100)}%（防越界）`
+          : '比例：真实等比';
+
+        // 1. Square geometry
+        layerGeo.appendChild(svgNode('rect', {
+          x: X.x, y: X.y, width: sidePx, height: sidePx,
+          fill: 'rgba(241, 245, 249, 0.32)',
+          stroke: '#94a3b8', 'stroke-width': 1.8,
+          'stroke-dasharray': '6 5',
+        }));
+
+        // Diagonal line P0 - Y
+        layerGeo.appendChild(svgNode('line', {
+          x1: P0.x, y1: P0.y, x2: Y.x, y2: Y.y,
+          stroke: vis.highlightDiag ? '#0d9488' : '#cbd5e1',
+          'stroke-width': vis.highlightDiag ? 2.2 : 1.4,
+          'stroke-dasharray': '5 5',
+          opacity: vis.highlightDiag ? 0.85 : 0.7,
+        }));
+
+        // Right-angle corner mark at P0
+        layerGeo.appendChild(svgNode('path', {
+          d: `M ${P0.x} ${P0.y - 16} L ${P0.x + 16} ${P0.y - 16} L ${P0.x + 16} ${P0.y}`,
+          fill: 'none', stroke: '#94a3b8', 'stroke-width': 1.3,
+        }));
+
+        if (vis.dist) {
+          const lText = state.lScale === 1 ? 'l' : `${state.lScale.toFixed(2)} l₀`;
+          // Left side l
+          drawSideTag(layerGeo, X.x - 20, (X.y + P0.y) / 2, lText, '#475569');
+          // Bottom side l
+          drawSideTag(layerGeo, (P0.x + Z.x) / 2, P0.y + 20, lText, '#475569');
+          // Diagonal √2 l
+          const diagText = state.lScale === 1 ? '√2 l' : `√2 × ${state.lScale.toFixed(2)} l₀`;
+          drawSideTag(layerGeo, CX + 14, CY - 28, diagText, vis.highlightDiag ? '#0f766e' : '#64748b', true);
+
+          // 45° arc
+          const arcR = 34;
+          const ax1 = P0.x + arcR;
+          const ay1 = P0.y;
+          const ax2 = P0.x + arcR * Math.cos(Math.PI / 4);
+          const ay2 = P0.y - arcR * Math.sin(Math.PI / 4);
+          layerGeo.appendChild(svgNode('path', {
+            d: `M ${ax1} ${ay1} A ${arcR} ${arcR} 0 0 0 ${ax2} ${ay2}`,
+            fill: 'none', stroke: '#0d9488', 'stroke-width': 1.5,
+          }));
+          const ang = svgNode('text', {
+            x: P0.x + 42, y: P0.y - 11, fill: '#0f766e',
+            'font-size': '11.5', 'font-weight': '700',
+          });
+          ang.textContent = '45°';
+          layerGeo.appendChild(ang);
+        }
+
+        // Helper endpoints
+        const xEnd = { x: P.x + forces.fpx.fx * pxPerUnit, y: P.y + forces.fpx.fy * pxPerUnit };
+        const zEnd = { x: P.x + forces.fpz.fx * pxPerUnit, y: P.y + forces.fpz.fy * pxPerUnit };
+        const rEnd = { x: P.x + forces.fres.fx * pxPerUnit, y: P.y + forces.fres.fy * pxPerUnit };
+        const yEnd = { x: P.x + forces.fpy.fx * pxPerUnit, y: P.y + forces.fpy.fy * pxPerUnit };
+        const nEnd = { x: P.x + forces.fnet.fx * pxPerUnit, y: P.y + forces.fnet.fy * pxPerUnit };
+
+        // 2. Parallelogram dashed guide
+        if (vis.para) {
+          layerPara.appendChild(svgNode('line', {
+            x1: xEnd.x, y1: xEnd.y, x2: rEnd.x, y2: rEnd.y,
+            stroke: '#0d9488', 'stroke-width': 1.5, 'stroke-dasharray': '4 4', opacity: 0.75,
+          }));
+          layerPara.appendChild(svgNode('line', {
+            x1: zEnd.x, y1: zEnd.y, x2: rEnd.x, y2: rEnd.y,
+            stroke: '#0d9488', 'stroke-width': 1.5, 'stroke-dasharray': '4 4', opacity: 0.75,
+          }));
+        }
+
+        // 3. Force vectors
+        if (vis.side) {
+          drawArrow(layerVec, P.x, P.y, xEnd.x, xEnd.y, '#0284c7', 'arr-x', 3.4);
+          drawArrow(layerVec, P.x, P.y, zEnd.x, zEnd.y, '#2563eb', 'arr-z', 3.4);
+        }
+        if (vis.res) {
+          drawArrow(layerVec, P.x, P.y, rEnd.x, rEnd.y, '#0d9488', 'arr-res', 3.6);
+        }
+        if (vis.y && Math.abs(effectiveQy) > 0.01) {
+          const isRep = effectiveQy > 0;
+          drawArrow(
+            layerVec, P.x, P.y, yEnd.x, yEnd.y,
+            isRep ? '#d97706' : '#7c3aed',
+            isRep ? 'arr-y-pos' : 'arr-y-neg',
+            3.8
+          );
+        }
+        if (vis.net && forces.fnet.mag / f0Now > 0.03) {
+          drawArrow(layerVec, P.x, P.y, nEnd.x, nEnd.y, '#dc2626', 'arr-net', 4.0, true);
+        }
+
+        // 4. Trail
+        pTrail.setAttribute('points', state.trail.map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' '));
+
+        // 5. Equilibrium ring on P if balanced
+        const netRel = forces.fnet.mag / f0Now;
+        const isEq = netRel < 0.035 && isAtStart;
+        if (isEq && (state.mode !== 'walkthrough' || state.step >= 3)) {
+          layerCharges.appendChild(svgNode('circle', {
+            cx: P.x, cy: P.y, r: 28,
+            fill: 'none', stroke: '#16a34a', 'stroke-width': 3,
+            class: 'eq-ring',
+          }));
+        }
+
+        if (vis.highlightP) {
+          layerCharges.appendChild(svgNode('circle', {
+            cx: P.x, cy: P.y, r: 28,
+            fill: 'none', stroke: '#e11d48', 'stroke-width': 2.5,
+            'stroke-dasharray': '5 4',
+          }));
+        }
+
+        // Draw charges X, Z, Y, P
+        const xzLabel = state.xzSign < 0 ? '−q' : '+q';
+        const xzColor = state.xzSign < 0 ? '#0284c7' : '#e11d48';
+        drawCharge(layerCharges, X.x, X.y, 'X', xzLabel, xzColor, 'left');
+        drawCharge(layerCharges, Z.x, Z.y, 'Z', xzLabel, state.xzSign < 0 ? '#2563eb' : '#e11d48', 'right');
+
+        // Y charge appearance
+        let yColor = '#d97706';
+        let yTag = '?';
+        if (!vis.ghostY) {
+          if (state.mode === 'walkthrough') {
+            yTag = state.step === 3 ? '+ ?' : '+2√2 q';
+            yColor = '#d97706';
+          } else {
+            if (Math.abs(effectiveQy) < 0.015) {
+              yColor = '#64748b';
+              yTag = '0';
+            } else if (effectiveQy > 0) {
+              yColor = '#d97706';
+              yTag = Math.abs(effectiveQy - EQ_QY) < 0.04 ? '+2√2 q' : `+${effectiveQy.toFixed(2)}q`;
+            } else {
+              yColor = '#7c3aed';
+              yTag = Math.abs(effectiveQy + EQ_QY) < 0.04 ? '−2√2 q' : `−${Math.abs(effectiveQy).toFixed(2)}q`;
+            }
+          }
+        } else {
+          yColor = '#94a3b8';
+          yTag = '?';
+        }
+        drawCharge(layerCharges, Y.x, Y.y, 'Y', yTag, yColor, 'right');
+
+        // P charge (always red +)
+        const pTag = state.qpScale === 1 ? '+' : `+${state.qpScale.toFixed(1)}Q₀`;
+        drawCharge(layerCharges, P.x, P.y, 'P', pTag, '#e11d48', 'left-bottom', true);
+
+        // 6. Vector labels
+        if (vis.side) {
+          const lx = xEnd.x - 36 * (forces.fpx.fy < 0 ? 1 : -1) * 0.9 - 6;
+          const ly = (P.y + xEnd.y) / 2;
+          drawLabelPill(layerLabels, Math.max(52, Math.min(525, P.x - 42)), ly, 'F_PX', '#0284c7');
+          drawLabelPill(layerLabels, (P.x + zEnd.x) / 2, Math.min(486, P.y + 30), 'F_PZ', '#2563eb');
+        }
+        if (vis.res) {
+          const rLabel = isAtStart ? `F_合 = √2 F₀` : `F_合`;
+          const rx = rEnd.x + (forces.fres.fx >= 0 ? 34 : -34);
+          const ry = rEnd.y + (forces.fres.fy >= 0 ? 20 : -20);
+          drawLabelPill(layerLabels, clamp(rx, 58, 520), clamp(ry, 26, 486), rLabel, '#0d9488');
+        }
+        if (vis.y && Math.abs(effectiveQy) > 0.01) {
+          const yCol = effectiveQy > 0 ? '#b45309' : '#6d28d9';
+          const yLenRel = forces.fpy.mag / f0Now;
+          const txt = state.mode === 'walkthrough' && state.step === 3
+            ? 'F_PY（排斥）'
+            : `F_PY=${fmtNum(yLenRel)}F₀`;
+          const ox = yEnd.x + (forces.fpy.fx >= 0 ? 18 : -18);
+          const oy = yEnd.y + (forces.fpy.fy >= 0 ? 22 : -22);
+          drawLabelPill(layerLabels, clamp(ox, 68, 512), clamp(oy, 26, 488), txt, yCol);
+        }
+        if (vis.net && netRel > 0.03) {
+          const nx = nEnd.x + (forces.fnet.fx >= 0 ? 32 : -32);
+          const ny = nEnd.y + (forces.fnet.fy >= 0 ? 18 : -18);
+          drawLabelPill(layerLabels, clamp(nx, 62, 518), clamp(ny, 26, 488), `F_net=${fmtNum(netRel)}F₀`, '#dc2626', '#fef2f2');
+        }
+
+        // Update top status pill & live metrics
+        updateStatusAndMetrics(forces, f0Now, isEq, netRel);
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function drawSideTag(parent, x, y, text, color, bgWhite = false) {
+        if (bgWhite) {
+          const w = Math.max(38, text.length * 8 + 10);
+          parent.appendChild(svgNode('rect', {
+            x: x - w / 2, y: y - 10, width: w, height: 19, rx: 5,
+            fill: 'rgba(255,255,255,0.92)', stroke: '#e2e8f0', 'stroke-width': 1,
+          }));
+        }
+        const t = svgNode('text', {
+          x, y: y + 4, 'text-anchor': 'middle',
+          fill: color, 'font-size': '12.5', 'font-weight': '700',
+          'font-style': 'italic',
+        });
+        t.textContent = text;
+        parent.appendChild(t);
+      }
+
+      function drawCharge(parent, x, y, name, tag, color, side = 'left', isP = false) {
+        const g = svgNode('g', { filter: 'url(#glow)' });
+        g.appendChild(svgNode('circle', {
+          cx: x, cy: y, r: isP ? 20 : 18,
+          fill: '#ffffff', stroke: color, 'stroke-width': isP ? 3.5 : 3,
+        }));
+        g.appendChild(svgNode('circle', {
+          cx: x, cy: y, r: isP ? 16 : 14.5,
+          fill: color, opacity: 0.14,
+        }));
+        const label = svgNode('text', {
+          x, y: y + 5.5, 'text-anchor': 'middle',
+          fill: color, 'font-size': isP ? '16' : '15', 'font-weight': '800',
+        });
+        label.textContent = name;
+        g.appendChild(label);
+
+        // External charge tag
+        let tx = x - 34, ty = y + 4, anchor = 'end';
+        if (side === 'right') {
+          tx = x + 28; ty = y + 4; anchor = 'start';
+        } else if (side === 'left-bottom') {
+          tx = x - 28; ty = y + 5; anchor = 'end';
+        }
+        const t = svgNode('text', {
+          x: tx, y: ty, 'text-anchor': anchor,
+          fill: color, 'font-size': '13.5', 'font-weight': '800',
+        });
+        t.textContent = tag;
+        g.appendChild(t);
+
+        parent.appendChild(g);
+      }
+
+      function updateStatusAndMetrics(forces, f0Now, isEq, netRel) {
+        if (state.mode === 'walkthrough' && state.step < 3) {
+          statusPill.className = 'status-pill close';
+          statusText.textContent = '逐步分析中 · 暂未画出 F_PY';
+        } else if (isEq || (state.mode === 'walkthrough' && state.step >= 3)) {
+          statusPill.className = 'status-pill eq';
+          statusText.textContent = '已平衡！F_net = 0（P 静止）';
+        } else if (netRel < 0.25) {
+          statusPill.className = 'status-pill close';
+          statusText.textContent = `接近平衡 · 仍有 ${fmtNum(netRel)} F₀ 净力`;
+        } else {
+          statusPill.className = 'status-pill unbalanced';
+          const dirText = getDirectionText(forces.fnet.fx, forces.fnet.fy);
+          statusText.textContent = `未平衡！P 会往${dirText}加速`;
+        }
+
+        // Update explore panel metrics
+        const fpxRel = forces.fpx.mag / f0Now;
+        const fresRel = forces.fres.mag / f0Now;
+        const fpyRel = forces.fpy.mag / f0Now;
+
+        mSide.textContent = `${fmtNum(fpxRel)} F₀`;
+        mRes.textContent = `${fmtNum(fresRel)} F₀`;
+        mY.textContent = `${fmtNum(fpyRel)} F₀`;
+        const isYRep = state.qy > 0;
+        mYDot.style.color = Math.abs(state.qy) < 0.015 ? '#64748b' : (isYRep ? '#d97706' : '#7c3aed');
+        mYSub.textContent = Math.abs(state.qy) < 0.015
+          ? 'Y 不带电，无作用力'
+          : `距离 √2 l → ${isYRep ? '排斥' : '吸引'} |Q_Y|/2 = ${fmtNum(Math.abs(state.qy) / 2)}`;
+
+        mNet.textContent = `${fmtNum(netRel)} F₀`;
+        if (netRel < 0.035) {
+          mNetCard.className = 'metric highlight-ok';
+          mNetSub.textContent = '两个方向力完全抵消！';
+        } else {
+          mNetCard.className = 'metric highlight-err';
+          mNetSub.textContent = `指向${getDirectionText(forces.fnet.fx, forces.fnet.fy)}，P 会移动`;
+        }
+
+        // Dynamic insight text
+        const target = state.xzSign === -1 ? EQ_QY : -EQ_QY;
+        if (Math.abs(state.qy - SQRT2) < 0.05 && state.xzSign === -1) {
+          exploreInsight.className = 'callout warn';
+          exploreInsight.innerHTML = '<strong>抓住经典错因！</strong>当 Q_Y = +√2 q 时，因为距离是 √2 l，平方后力只有 <strong>√2 / 2 ≈ 0.71 F₀</strong>，刚好只是合力 (1.41 F₀) 的<strong>一半</strong>！所以 P 还是会被拉向右上角 Y。';
+        } else if (Math.abs(state.qy - target) < 0.04) {
+          exploreInsight.className = 'callout ok';
+          exploreInsight.innerHTML = `<strong>完美平衡！</strong>此时 F_PY = ${fmtNum(fpyRel)} F₀ 刚好抵消 F_合 = √2 F₀。现在试着拖动 <strong>l</strong> 或 <strong>Q_P</strong> 滑块——你会发现 F_net 永远是 0！`;
+        } else if (state.xzSign === -1 && state.qy < 0) {
+          exploreInsight.className = 'callout warn';
+          exploreInsight.innerHTML = '<strong>不可能平衡！</strong>Y 带负电时把 P 往右上<strong>拉</strong>，和 X、Z 的合力同方向叠加，净力只会更大。';
+        } else if (state.xzSign === 1 && state.qy > 0) {
+          exploreInsight.className = 'callout warn';
+          exploreInsight.innerHTML = '当 X、Z 都改成正电 +q 时，它们把 P 往左下推，所以 Y 必须改成<strong>负电 (−2√2 q)</strong> 把 P 往右上拉才能平衡！';
+        } else {
+          exploreInsight.className = 'callout info';
+          exploreInsight.innerHTML = `当前差值：F_PY 需要达到 <strong>√2 F₀ ≈ 1.41 F₀</strong> 并与 F_合 反向，即 Q_Y = <strong>${state.xzSign === -1 ? '+2√2 q' : '−2√2 q'}</strong>。`;
+        }
+      }
+
+      function getDirectionText(fx, fy) {
+        if (Math.abs(fx) < 1e-3 && Math.abs(fy) < 1e-3) return '原地';
+        const horiz = Math.abs(fx) < 0.1 * Math.abs(fy) ? '' : (fx > 0 ? '右' : '左');
+        const vert = Math.abs(fy) < 0.1 * Math.abs(fx) ? '' : (fy > 0 ? '下' : '上');
+        return `${horiz}${vert}` || '原地';
+      }
+
+      // Release P animation
+      function stopAnimation() {
+        state.animating = false;
+        if (state.animId) {
+          cancelAnimationFrame(state.animId);
+          state.animId = null;
+        }
+        releaseBtn.textContent = '▶ 释放 P 测试';
+        releaseBtn.classList.add('btn-primary');
+      }
+
+      function resetPPosition() {
+        stopAnimation();
+        state.pOffset = { x: 0, y: 0 };
+        state.pVel = { x: 0, y: 0 };
+        state.trail = [];
+        resetPosBtn.classList.add('hidden');
+        render();
+      }
+
+      function toggleRelease() {
+        if (state.animating) {
+          stopAnimation();
+          return;
+        }
+        if (state.mode === 'walkthrough' && state.step < 3) {
+          setStep(4);
+        }
+        resetPosBtn.classList.remove('hidden');
+        state.animating = true;
+        releaseBtn.textContent = '⏸ 暂停';
+        releaseBtn.classList.remove('btn-primary');
+
+        const startCoords = getCoords();
+        if (state.trail.length === 0) {
+          state.trail.push({ x: startCoords.P.x, y: startCoords.P.y });
+        }
+
+        let frames = 0;
+        const stepFrame = () => {
+          if (!state.animating) return;
+          const { h, X, Y, Z, P0, P } = getCoords();
+          const savedQy = state.qy;
+          if (state.mode === 'walkthrough') state.qy = state.xzSign === -1 ? EQ_QY : -EQ_QY;
+          const forces = computeForcesAt(P, X, Y, Z, 2 * h);
+          state.qy = savedQy;
+
+          const f0Now = state.qpScale / (state.lScale * state.lScale);
+          const netRel = forces.fnet.mag / f0Now;
+
+          // If practically balanced, gently stop and stay put
+          if (netRel < 0.035 && Math.hypot(state.pOffset.x, state.pOffset.y) < 1) {
+            render();
+            frames++;
+            if (frames > 60) {
+              stopAnimation();
+              return;
+            }
+            state.animId = requestAnimationFrame(stepFrame);
+            return;
+          }
+
+          // Smooth Euler step with light damping
+          const accelScale = 0.28;
+          state.pVel.x = state.pVel.x * 0.92 + (forces.fnet.fx / f0Now) * accelScale;
+          state.pVel.y = state.pVel.y * 0.92 + (forces.fnet.fy / f0Now) * accelScale;
+
+          state.pOffset.x += state.pVel.x;
+          state.pOffset.y += state.pVel.y;
+
+          const newP = { x: P0.x + state.pOffset.x, y: P0.y + state.pOffset.y };
+          state.trail.push(newP);
+          if (state.trail.length > 90) state.trail.shift();
+
+          // Stop if hits edge or gets too close to a fixed charge
+          const nearCharge = [X, Y, Z].some(c => Math.hypot(newP.x - c.x, newP.y - c.y) < 34);
+          const outOfBounds = newP.x < 34 || newP.x > 546 || newP.y < 34 || newP.y > 476;
+          render();
+
+          if (nearCharge || outOfBounds || frames > 240) {
+            stopAnimation();
+            return;
+          }
+          frames++;
+          state.animId = requestAnimationFrame(stepFrame);
+        };
+
+        state.animId = requestAnimationFrame(stepFrame);
+      }
+
+      // Walkthrough step content
+      function renderStepContent() {
+        const useK = state.notation === 'k';
+        const kSym = useK ? 'k' : '1';
+        const denomWrap = (r) => (useK ? `${r}` : `4πε₀${r === 'l²' ? ' l²' : ` (${r.replace('²', '')})²`}`);
+
+        const steps = [
+          {
+            title: '先认清每个点的位置与正负',
+            html: `
+              <p>题目的受力分析对象<strong>只有 P</strong>（左下角的红球，带正电）。它周围有 3 个邻居：</p>
+              <p>• 正上方 <strong>X</strong>：带负电 <strong>−q</strong>，距离为 <strong>l</strong><br>
+                 • 正右方 <strong>Z</strong>：带负电 <strong>−q</strong>，距离为 <strong>l</strong><br>
+                 • 右上方 <strong>Y</strong>：电量未知 <strong>?</strong>，在对角线上，距离为 <strong>√2 l</strong></p>
+              <div class="mistake-strip">
+                <div class="mini-sq" style="border-color:#86efac;background:#f0fdf4;">
+                  <svg viewBox="0 0 120 104">
+                    <rect x="28" y="16" width="64" height="64" fill="none" stroke="#16a34a" stroke-dasharray="4 3" stroke-width="1.5"/>
+                    <circle cx="28" cy="16" r="10" fill="#fff" stroke="#0284c7" stroke-width="2"/><text x="28" y="20" text-anchor="middle" font-size="10" font-weight="800" fill="#0284c7">X</text>
+                    <circle cx="92" cy="16" r="10" fill="#fff" stroke="#d97706" stroke-width="2"/><text x="92" y="20" text-anchor="middle" font-size="10" font-weight="800" fill="#d97706">Y</text>
+                    <circle cx="28" cy="80" r="10" fill="#fff" stroke="#e11d48" stroke-width="2.2"/><text x="28" y="84" text-anchor="middle" font-size="10" font-weight="800" fill="#e11d48">P</text>
+                    <circle cx="92" cy="80" r="10" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="92" y="84" text-anchor="middle" font-size="10" font-weight="800" fill="#2563eb">Z</text>
+                    <text x="12" y="84" font-size="11" font-weight="800" fill="#e11d48">+</text>
+                    <text x="104" y="84" font-size="10" font-weight="800" fill="#2563eb">−q</text>
+                  </svg>
+                  <strong style="color:#15803d;">✔ 正确原图位置</strong>
+                </div>
+                <div class="mini-sq" style="border-color:#fca5a5;background:#fef2f2;">
+                  <svg viewBox="0 0 120 104">
+                    <rect x="28" y="16" width="64" height="64" fill="none" stroke="#dc2626" stroke-dasharray="4 3" stroke-width="1.5"/>
+                    <circle cx="28" cy="16" r="10" fill="#fff" stroke="#64748b" stroke-width="2"/><text x="28" y="20" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">X</text>
+                    <circle cx="92" cy="16" r="10" fill="#fff" stroke="#64748b" stroke-width="2"/><text x="92" y="20" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">Y</text>
+                    <circle cx="28" cy="80" r="10" fill="#fff" stroke="#dc2626" stroke-width="2"/><text x="28" y="84" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">Z</text>
+                    <circle cx="92" cy="80" r="10" fill="#fff" stroke="#dc2626" stroke-width="2"/><text x="92" y="84" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">P</text>
+                    <text x="11" y="84" font-size="11" font-weight="800" fill="#dc2626">+</text>
+                    <text x="104" y="84" font-size="10" font-weight="800" fill="#dc2626">−q</text>
+                  </svg>
+                  <strong style="color:#b91c1c;">✘ 易错：P 和 Z 标反</strong>
+                </div>
+              </div>
+            `,
+            tip: '💡 <strong>先对位置再看解析：</strong>如果草图把左下角 P 和右下角 Z 写反了，解析里说的「向上、向右、向左下」就会完全对不上号。',
+          },
+          {
+            title: '画出 X 和 Z 对 P 的两个拉力',
+            html: `
+              <p><strong>异性相吸</strong>：P 带正电，X 和 Z 都带负电（−q），所以：</p>
+              <p>• <strong>X 把 P 往上拉</strong> → 箭头 <strong>F<sub>PX</sub></strong> 竖直向上 ↑<br>
+                 • <strong>Z 把 P 往右拉</strong> → 箭头 <strong>F<sub>PZ</sub></strong> 水平向右 →</p>
+              <div class="math-box">
+                <div class="eq-line">
+                  <em>F</em><sub>PX</sub> = <em>F</em><sub>PZ</sub> =
+                  <span class="frac">
+                    <span>${useK ? '<em>k</em> ' : ''}<em>Q</em><sub>P</sub> <em>q</em></span>
+                    <span>${useK ? '<em>l</em><sup>2</sup>' : '4πε<sub>0</sub> <em>l</em><sup>2</sup>'}</span>
+                  </span>
+                  <span style="font-size:0.85rem;color:#64748b;">（记为 <em>F</em><sub>0</sub>）</span>
+                </div>
+              </div>
+              <p>因为电量大小都是 <em>q</em>、距离都是 <em>l</em>，所以这两根箭头<strong>一样长</strong>！</p>
+            `,
+            tip: '💡 先用 <strong>k</strong> 代替 1/(4πε₀)，式子干净很多；看懂之后再换回 4πε₀ 写法（可点右上角切换）。',
+          },
+          {
+            title: '把两个侧边拉力合成（勾股定理）',
+            html: `
+              <p>同时「往上拉」和「往右拉」，效果等于沿着<strong>正方形对角线往右上角（朝向 Y）拉</strong>！</p>
+              <div class="math-box">
+                <div class="eq-line">
+                  <em>F</em><sub>合</sub> =
+                  <span class="sqrt">√<span class="sqrt-body"><em>F</em><sub>PX</sub><sup>2</sup> + <em>F</em><sub>PZ</sub><sup>2</sup></span></span>
+                  =
+                  <span class="sqrt">√<span class="sqrt-body">2</span></span> <em>F</em><sub>PX</sub>
+                  = <span class="sqrt">√<span class="sqrt-body">2</span></span> ·
+                  <span class="frac">
+                    <span>${useK ? '<em>k</em> ' : ''}<em>Q</em><sub>P</sub> <em>q</em></span>
+                    <span>${useK ? '<em>l</em><sup>2</sup>' : '4πε<sub>0</sub> <em>l</em><sup>2</sup>'}</span>
+                  </span>
+                </div>
+              </div>
+              <p>看左图里的绿色虚线框：边长都是 1，对角线长度就是 <strong>√2 ≈ 1.41</strong>，方向正好 <strong>45° 指向 Y</strong>。</p>
+            `,
+            tip: '💡 合力已经代替了 F_PX 和 F_PZ。接下来只要想：「<strong>Y 怎么出一招，才能刚好抵消这根绿色箭头？</strong>」',
+          },
+          {
+            title: '判断 Y 的正负（排斥还是吸引？）',
+            html: `
+              <p>题目说 <strong>P 处于平衡（Equilibrium）</strong>，意思是总合力为 0。</p>
+              <p>既然 X 和 Z 合起来把 P <strong>往右上角拉（↗）</strong>，那么 Y 必须把 P <strong>往左下角推（↙）</strong>，大小刚好等于 F<sub>合</sub>！</p>
+              <div class="compare-grid">
+                <div class="compare-card good">
+                  <strong>✔ 若 Y 带正电 (+)</strong><br>
+                  同种电荷相斥 → 把 P 往<strong>左下推</strong>（远离 Y），刚好能抵消 ↗ 合力！
+                </div>
+                <div class="compare-card bad">
+                  <strong>✘ 若 Y 带负电 (−)</strong><br>
+                  异种电荷相吸 → 把 P 往<strong>右上拉</strong>，和 ↗ 合力叠加，P 会飞向 Y。
+                </div>
+              </div>
+            `,
+            tip: '💡 结论：P 与 Y 之间是 <strong>Repulsive（排斥力）</strong>，所以 Y 带 <strong>Positive（正电荷）</strong>。',
+          },
+          {
+            title: '代入距离平方，解出 Q_Y = +2√2 q',
+            html: `
+              <p>最容易错的地方：<strong>P 和 Y 在对角线上，距离是 √2 l，平方后变成 2l²！</strong></p>
+              <div class="math-box">
+                <div class="eq-line">
+                  <em>F</em><sub>PY</sub> =
+                  <span class="frac">
+                    <span>${useK ? '<em>k</em> ' : ''}<em>Q</em><sub>P</sub> <em>Q</em><sub>Y</sub></span>
+                    <span>${useK ? '(√2 <em>l</em>)<sup>2</sup>' : '4πε<sub>0</sub> (√2 <em>l</em>)<sup>2</sup>'}</span>
+                  </span>
+                  =
+                  <span class="frac">
+                    <span>${useK ? '<em>k</em> ' : ''}<em>Q</em><sub>P</sub> <em>Q</em><sub>Y</sub></span>
+                    <span>${useK ? '<strong>2</strong> <em>l</em><sup>2</sup>' : '<strong>8</strong>πε<sub>0</sub> <em>l</em><sup>2</sup>'}</span>
+                  </span>
+                </div>
+                <div class="eq-line" style="border-top:1px dashed #cbd5e1;padding-top:7px;">
+                  <span class="frac">
+                    <span><span class="cancel">${useK ? '<em>k</em>' : ''}</span> <span class="cancel"><em>Q</em><sub>P</sub></span> <em>Q</em><sub>Y</sub></span>
+                    <span>${useK ? '<strong>2</strong> <span class="cancel"><em>l</em><sup>2</sup></span>' : '<span class="cancel">4πε<sub>0</sub></span> · <strong>2</strong> <span class="cancel"><em>l</em><sup>2</sup></span>'}</span>
+                  </span>
+                  = √2 ·
+                  <span class="frac">
+                    <span><span class="cancel">${useK ? '<em>k</em>' : ''}</span> <span class="cancel"><em>Q</em><sub>P</sub></span> <em>q</em></span>
+                    <span>${useK ? '<span class="cancel"><em>l</em><sup>2</sup></span>' : '<span class="cancel">4πε<sub>0</sub></span> <span class="cancel"><em>l</em><sup>2</sup></span>'}</span>
+                  </span>
+                </div>
+                <div class="eq-line" style="color:#15803d;font-weight:700;font-size:1.12rem;">
+                  ⇒ &nbsp; <em>Q</em><sub>Y</sub> / 2 = √2 <em>q</em> &nbsp; ⇒ &nbsp; <em>Q</em><sub>Y</sub> = +2√2 <em>q</em> &nbsp; (≈ +2.83<em>q</em>)
+                </div>
+              </div>
+            `,
+            tip: '💡 <strong>防呆口诀：</strong>Y 远了 √2 倍 → 力弱一半 (÷2) → 还要补 √2 倍合力 → <strong>2 × √2 = 2√2 q</strong>！两边消掉 Q_P，说明跟 P 带多少正电没关系。',
+          },
+        ];
+
+        const cur = steps[state.step];
+        stepContent.innerHTML = `
+          <h3><span class="step-num">${state.step + 1}</span>${cur.title}</h3>
+          ${cur.html}
+        `;
+        stepTip.innerHTML = cur.tip;
+        stepCounter.textContent = `第 ${state.step + 1} / 5 步`;
+        prevStepBtn.disabled = state.step === 0;
+        nextStepBtn.textContent = state.step === 4 ? '去自由实验 🎛' : '下一步 →';
+
+        stepNavBtns.forEach((btn, idx) => {
+          btn.classList.toggle('active', idx === state.step);
+          btn.classList.toggle('done', idx < state.step);
+        });
+      }
+
+      function setStep(idx) {
+        if (idx > 4) {
+          setMode('explore');
+          return;
+        }
+        state.step = clamp(idx, 0, 4);
+        resetPPosition();
+        renderStepContent();
+        render();
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        modeTabs.forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+        Object.entries(panels).forEach(([k, el]) => el.classList.toggle('hidden', k !== mode));
+        if (mode === 'explore') {
+          svgHint.textContent = '试试点「+√2 q（常见错答!）」再点上方「释放 P 测试」';
+        } else if (mode === 'walkthrough') {
+          svgHint.textContent = '提示：点右侧 1~5 步，图示会跟着一步步画出来';
+          state.xzSign = -1;
+          chkXZFlip.checked = false;
+        } else {
+          svgHint.textContent = '答完题也可以切回「自由实验」亲自验证！';
+        }
+        resetPPosition();
+        render();
+      }
+
+      // Wire events
+      modeTabs.forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      stepNavBtns.forEach(btn => {
+        btn.addEventListener('click', () => setStep(Number(btn.dataset.step)));
+      });
+
+      prevStepBtn.addEventListener('click', () => setStep(state.step - 1));
+      nextStepBtn.addEventListener('click', () => setStep(state.step + 1));
+
+      notationBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.notation = btn.dataset.notation;
+          notationBtns.forEach(b => b.classList.toggle('active', b === btn));
+          renderStepContent();
+        });
+      });
+
+      releaseBtn.addEventListener('click', toggleRelease);
+      resetPosBtn.addEventListener('click', resetPPosition);
+
+      function syncQyUI() {
+        qySlider.value = state.qy;
+        qyDisplay.textContent = formatQyText(state.qy);
+        qyDisplay.style.color = Math.abs(state.qy) < 0.015 ? '#64748b' : (state.qy > 0 ? '#d97706' : '#7c3aed');
+      }
+
+      qySlider.addEventListener('input', (e) => {
+        state.qy = parseFloat(e.target.value);
+        // magnetic snap close to ±2√2 or ±√2 or 0
+        if (Math.abs(state.qy - EQ_QY) < 0.045) state.qy = EQ_QY;
+        else if (Math.abs(state.qy + EQ_QY) < 0.045) state.qy = -EQ_QY;
+        else if (Math.abs(state.qy - SQRT2) < 0.035) state.qy = SQRT2;
+        else if (Math.abs(state.qy) < 0.03) state.qy = 0;
+        syncQyUI();
+        if (!state.animating && Math.hypot(state.pOffset.x, state.pOffset.y) > 0) resetPPosition();
+        else render();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.qy = parseFloat(btn.dataset.qy);
+          syncQyUI();
+          resetPPosition();
+        });
+      });
+
+      lSlider.addEventListener('input', (e) => {
+        state.lScale = parseFloat(e.target.value);
+        lDisplay.textContent = `${state.lScale.toFixed(2)} l₀`;
+        resetPPosition();
+      });
+
+      qpSlider.addEventListener('input', (e) => {
+        state.qpScale = parseFloat(e.target.value);
+        qpDisplay.textContent = `${state.qpScale.toFixed(2)} Q₀`;
+        resetPPosition();
+      });
+
+      chkSide.addEventListener('change', () => { state.showSide = chkSide.checked; render(); });
+      chkRes.addEventListener('change', () => { state.showRes = chkRes.checked; render(); });
+      chkY.addEventListener('change', () => { state.showY = chkY.checked; render(); });
+      chkNet.addEventListener('change', () => { state.showNet = chkNet.checked; render(); });
+      chkDist.addEventListener('change', () => { state.showDist = chkDist.checked; render(); });
+      chkXZFlip.addEventListener('change', () => {
+        state.xzSign = chkXZFlip.checked ? 1 : -1;
+        resetPPosition();
+      });
+
+      // Quiz logic
+      const feedbackMap = {
+        q1: {
+          ok: '答对啦！F_合 = √2 F₀，而 Y 站在 √2 l 远处，分母平方多了个 2，所以必须用 Q_Y = 2 × √2 q 才能抵消。',
+          bad: '再想一下：库仑定律的分母是距离的平方。对角线距离是 √2 l，平方后变成 2l²，力弱了一半哦！',
+        },
+        q2: {
+          ok: '非常准确！边长放大 2 倍，X、Z、Y 对 P 的力都会同时缩小到原来的 1/4，l² 在等式两边直接约掉了！',
+          bad: '可以把 l 翻倍试试：X、Z、Y 的距离全部变成 2 倍，三个力同比例缩小 1/4，所以平衡条件不变，仍是 +2√2 q。',
+        },
+        q3: {
+          ok: '完全通透！X 和 Z 改成 +q 会把 P 往左下推，Y 就必须带负电 −2√2 q 把 P 往右上拉回去。',
+          bad: '提示：同性相斥！X 和 Z 都变成 +q 后，它们会把 P 往左下角推开，Y 必须用吸引力（负电）拉住它。',
+        },
+      };
+
+      document.querySelectorAll('.quiz-item').forEach(item => {
+        const qid = item.dataset.qid;
+        const fb = item.querySelector('.quiz-feedback');
+        item.querySelectorAll('.quiz-opt').forEach(opt => {
+          opt.addEventListener('click', () => {
+            item.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+            const isOk = opt.dataset.ok === 'true';
+            opt.classList.add(isOk ? 'correct' : 'wrong');
+            fb.textContent = isOk ? `✔ ${feedbackMap[qid].ok}` : `✘ ${feedbackMap[qid].bad}`;
+            fb.className = `quiz-feedback show ${isOk ? 'ok' : 'bad'}`;
+          });
+        });
+      });
+
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        document.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+        document.querySelectorAll('.quiz-feedback').forEach(fb => fb.className = 'quiz-feedback');
+      });
+
+      // Init
+      syncQyUI();
+      renderStepContent();
+      render();
+    })();
+  </script>
+</body>
+</html>
