@@ -140,6 +140,7 @@
     .dot.core { background: var(--core-dot); }
     .dot.m2 { background: var(--m2-dot); }
     .dot.physics { background: var(--phy-dot); }
+    .dot.other { background: #71717a; }
 
     /* Cards Grid */
     .grid {
@@ -199,6 +200,7 @@
     .subject-chip.core { background: var(--core-bg); color: var(--core-fg); }
     .subject-chip.m2 { background: var(--m2-bg); color: var(--m2-fg); }
     .subject-chip.physics { background: var(--phy-bg); color: var(--phy-fg); }
+    .subject-chip.other { background: #f4f4f5; color: #52525b; }
 
     .date {
       font-size: 0.76rem;
@@ -283,10 +285,292 @@
       border-radius: var(--radius);
     }
 
+    /* ================= Ask / Q&A Section ================= */
+    .qa-section {
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .qa-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .qa-head h2 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .qa-composer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .qa-composer textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .qa-composer textarea:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .qa-composer-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .qa-selects {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .qa-selects select,
+    .qa-pass-input {
+      border: 1px solid var(--border-hover);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    .qa-selects select:focus,
+    .qa-pass-input:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .qa-pass-input {
+      width: 128px;
+      display: none;
+    }
+
+    .qa-pass-input.show { display: inline-block; }
+
+    .qa-hp {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .qa-submit-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qa-hint {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--ink-3);
+      min-height: 16px;
+    }
+
+    .qa-hint.ok { color: #15803d; font-weight: 600; }
+    .qa-hint.err { color: #b91c1c; font-weight: 600; }
+
+    .qa-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .qa-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .qa-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .qa-tab.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .qa-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .qa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .qa-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .qa-meta-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .qa-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .qa-status.open {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .qa-status.solved {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .qa-prob-tag {
+      font-size: 0.76rem;
+      color: var(--ink-2);
+      background: var(--surface-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .qa-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qa-issue-link {
+      color: var(--ink-3);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .qa-issue-link:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    .qa-content {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .qa-replies {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      gap: 8px;
+    }
+
+    .qa-reply {
+      background: #f4f7f5;
+      border: 1px solid #e2ece5;
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+
+    .qa-reply-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: #15803d;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .qa-reply-time {
+      color: var(--ink-3);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qa-reply-body {
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .qa-empty {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px dashed var(--border-hover);
+      border-radius: 16px;
+      padding: 26px 18px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--ink-3);
+    }
+
     /* ================= Study Log Section ================= */
     .log-section {
-      margin-top: 52px;
-      padding-top: 34px;
+      margin-top: 48px;
+      padding-top: 32px;
       border-top: 1px solid var(--border);
     }
 
@@ -826,6 +1110,52 @@
 
     <main class="grid" id="grid"></main>
 
+    <!-- Q&A Section (Vercel + GitHub Issues) -->
+    <section class="qa-section" id="qaSection" aria-label="提问区">
+      <div class="qa-head">
+        <h2>提问区</h2>
+        <div class="log-actions">
+          <button type="button" class="ghost-btn" id="qaCopyBtn">复制待解决</button>
+          <button type="button" class="ghost-btn" id="qaRefreshBtn">刷新</button>
+        </div>
+      </div>
+
+      <form class="qa-composer" id="qaForm">
+        <textarea id="qaText" maxlength="1000" placeholder="哪道题卡住了？写下来随时问老师（请勿填写手机号、住址等隐私）…"></textarea>
+        <input type="text" class="qa-hp" id="qaHp" tabindex="-1" autocomplete="off" />
+        <div class="qa-composer-bar">
+          <div class="qa-selects">
+            <select id="qaSubject" aria-label="选择学科">
+              <option value="physics">物理</option>
+              <option value="core">数学 Core</option>
+              <option value="m2">M2</option>
+              <option value="other">其他</option>
+            </select>
+            <select id="qaProblem" aria-label="关联题目">
+              <option value="">不关联具体题目</option>
+            </select>
+            <input type="password" class="qa-pass-input" id="qaPasscode" placeholder="提问口令" aria-label="提问口令" />
+          </div>
+          <div class="qa-submit-group">
+            <button type="submit" class="ghost-btn primary" id="qaSendBtn">提交问题</button>
+          </div>
+        </div>
+        <div class="qa-hint" id="qaHint"></div>
+      </form>
+
+      <div class="qa-filter-row">
+        <div class="qa-tabs" id="qaTabs">
+          <button type="button" class="qa-tab active" data-qfilter="all">全部 <span id="qaCountAll">0</span></button>
+          <button type="button" class="qa-tab" data-qfilter="open">待解决 <span id="qaCountOpen">0</span></button>
+          <button type="button" class="qa-tab" data-qfilter="solved">已解决 <span id="qaCountSolved">0</span></button>
+        </div>
+      </div>
+
+      <div class="qa-list" id="qaList">
+        <div class="qa-empty">正在读取提问列表…</div>
+      </div>
+    </section>
+
     <!-- Study Heatmap & Logbook -->
     <section class="log-section" aria-label="学习记录">
       <div class="log-head">
@@ -1038,6 +1368,245 @@
 
     // ================= Study Heatmap & Logbook =================
     const T = window.CindyTracker;
+
+    // ================= Q&A Section (Vercel + GitHub Issues) =================
+    const qaForm = document.getElementById('qaForm');
+    const qaText = document.getElementById('qaText');
+    const qaHp = document.getElementById('qaHp');
+    const qaSubject = document.getElementById('qaSubject');
+    const qaProblem = document.getElementById('qaProblem');
+    const qaPasscode = document.getElementById('qaPasscode');
+    const qaSendBtn = document.getElementById('qaSendBtn');
+    const qaHint = document.getElementById('qaHint');
+    const qaList = document.getElementById('qaList');
+    const qaTabs = document.querySelectorAll('#qaTabs .qa-tab');
+    const qaCountAll = document.getElementById('qaCountAll');
+    const qaCountOpen = document.getElementById('qaCountOpen');
+    const qaCountSolved = document.getElementById('qaCountSolved');
+    const qaRefreshBtn = document.getElementById('qaRefreshBtn');
+    const qaCopyBtn = document.getElementById('qaCopyBtn');
+
+    let qaItems = [];
+    let qaFilter = 'all';
+    let qaApiAvailable = true;
+
+    // Populate problem dropdown from PROBLEMS
+    PROBLEMS.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.title;
+      opt.dataset.subject = p.subject;
+      opt.textContent = `关联：${p.title}`;
+      qaProblem.appendChild(opt);
+    });
+
+    qaProblem.addEventListener('change', () => {
+      const sel = qaProblem.options[qaProblem.selectedIndex];
+      if (sel && sel.dataset && sel.dataset.subject) {
+        qaSubject.value = sel.dataset.subject;
+      }
+    });
+
+    if (T && T.getSavedPasscode) {
+      qaPasscode.value = T.getSavedPasscode();
+    }
+
+    function formatShortDateTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderQaList() {
+      const openCount = qaItems.filter(q => q.status === 'open').length;
+      const solvedCount = qaItems.filter(q => q.status === 'solved').length;
+      qaCountAll.textContent = String(qaItems.length);
+      qaCountOpen.textContent = String(openCount);
+      qaCountSolved.textContent = String(solvedCount);
+
+      const list = qaFilter === 'all'
+        ? qaItems
+        : qaItems.filter(q => q.status === qaFilter);
+
+      if (list.length === 0) {
+        if (!qaApiAvailable) {
+          qaList.innerHTML = '<div class="qa-empty">当前访问环境尚未接入 /api/questions（部署到 Vercel 后即可实时同步提问与回复）。</div>';
+          return;
+        }
+        qaList.innerHTML = qaFilter === 'all'
+          ? '<div class="qa-empty">还没有提问记录，有不懂的随时在上面写下来吧。</div>'
+          : `<div class="qa-empty">暂时没有「${qaFilter === 'open' ? '待解决' : '已解决'}」的问题。</div>`;
+        return;
+      }
+
+      qaList.innerHTML = list.map(q => {
+        const subj = ['physics', 'core', 'm2', 'other'].includes(q.subject) ? q.subject : 'other';
+        const subjLabel = q.subjectLabel || SUBJECT_LABEL_MAP[subj] || '其他';
+        const isSolved = q.status === 'solved';
+        const repliesHtml = (q.replies && q.replies.length > 0)
+          ? `<div class="qa-replies">${q.replies.map(r => `
+              <div class="qa-reply">
+                <div class="qa-reply-head">
+                  <span>回复 · ${esc(r.author || '老师')}</span>
+                  <span class="qa-reply-time">${esc(formatShortDateTime(r.createdAt))}</span>
+                </div>
+                <div class="qa-reply-body">${esc(r.body)}</div>
+              </div>
+            `).join('')}</div>`
+          : '';
+
+        return `
+          <article class="qa-card">
+            <div class="qa-card-top">
+              <div class="qa-meta-left">
+                <span class="subject-chip ${subj}">
+                  <span class="dot ${subj}"></span>
+                  ${esc(subjLabel)}
+                </span>
+                <span class="qa-status ${isSolved ? 'solved' : 'open'}">${isSolved ? '已解决' : '待解决'}</span>
+                ${q.problemTitle ? `<span class="qa-prob-tag">${esc(q.problemTitle)}</span>` : ''}
+              </div>
+              <div class="qa-meta-right">
+                <span>${esc(formatShortDateTime(q.createdAt))}</span>
+                ${q.url ? `<a class="qa-issue-link" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">#${esc(q.number)} ↗</a>` : ''}
+              </div>
+            </div>
+            <div class="qa-content">${esc(q.content)}</div>
+            ${repliesHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadQuestions(silent = false) {
+      if (!silent) {
+        qaHint.textContent = '';
+        qaHint.className = 'qa-hint';
+      }
+      try {
+        const res = await fetch('/api/questions', { cache: 'no-store' });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) {
+          qaApiAvailable = Boolean(res.ok && data);
+          if (!silent && data && data.error) {
+            qaHint.textContent = data.error;
+            qaHint.className = 'qa-hint err';
+          }
+          renderQaList();
+          return;
+        }
+        qaApiAvailable = true;
+        if (data.passcodeRequired) {
+          qaPasscode.classList.add('show');
+        }
+        if (!data.configured) {
+          qaHint.textContent = '提示：读取正常，但尚未在 Vercel 配置 GITHUB_TOKEN，暂无法提交新问题。';
+          qaHint.className = 'qa-hint';
+        }
+        qaItems = Array.isArray(data.questions) ? data.questions : [];
+        renderQaList();
+      } catch (_) {
+        qaApiAvailable = false;
+        renderQaList();
+      }
+    }
+
+    qaTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        qaFilter = tab.dataset.qfilter;
+        qaTabs.forEach(t => t.classList.toggle('active', t === tab));
+        renderQaList();
+      });
+    });
+
+    qaRefreshBtn.addEventListener('click', () => {
+      loadQuestions(false);
+      showToast('已刷新提问列表');
+    });
+
+    qaCopyBtn.addEventListener('click', async () => {
+      const opens = qaItems.filter(q => q.status === 'open');
+      if (opens.length === 0) {
+        const draft = qaText.value.trim();
+        if (!draft) {
+          showToast('没有待解决的问题');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(draft);
+          showToast('已复制当前草稿');
+        } catch (_) {}
+        return;
+      }
+      const txt = opens.map((q, i) =>
+        `${i + 1}. [${q.subjectLabel || '其他'}]${q.problemTitle ? ` ${q.problemTitle}` : ''}\n${q.content}`
+      ).join('\n\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast(`已复制 ${opens.length} 条待解决问题`);
+      } catch (_) {
+        showToast('复制失败，请手动选中复制');
+      }
+    });
+
+    qaForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const content = qaText.value.trim();
+      if (content.length < 2) {
+        qaHint.textContent = '再多写几个字再提交吧';
+        qaHint.className = 'qa-hint err';
+        return;
+      }
+      qaSendBtn.disabled = true;
+      qaHint.textContent = '正在发送…';
+      qaHint.className = 'qa-hint';
+      const passcode = qaPasscode.value.trim();
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject: qaSubject.value,
+            problemTitle: qaProblem.value,
+            pageUrl: window.location.href,
+            content,
+            passcode,
+            website: qaHp.value,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          if (data.needPasscode) {
+            qaPasscode.classList.add('show');
+            qaPasscode.focus();
+          }
+          qaHint.textContent = data.error || '提交失败，可点「复制待解决」先发微信';
+          qaHint.className = 'qa-hint err';
+          return;
+        }
+        if (passcode && T && T.savePasscode) T.savePasscode(passcode);
+        qaText.value = '';
+        qaHint.textContent = '已提交！老师会收到通知并在回复后同步到这里。';
+        qaHint.className = 'qa-hint ok';
+        if (data.question) {
+          qaItems = [data.question, ...qaItems];
+          if (qaFilter === 'solved') {
+            qaFilter = 'all';
+            qaTabs.forEach(t => t.classList.toggle('active', t.dataset.qfilter === 'all'));
+          }
+          renderQaList();
+        } else {
+          loadQuestions(true);
+        }
+        showToast('问题已发送');
+      } catch (_) {
+        qaHint.textContent = '当前环境未接后端（请部署到 Vercel 后使用，或复制发微信）。';
+        qaHint.className = 'qa-hint err';
+      } finally {
+        qaSendBtn.disabled = false;
+      }
+    });
     const statToday = document.getElementById('statToday');
     const statDays = document.getElementById('statDays');
     const statStreak = document.getElementById('statStreak');
@@ -1358,6 +1927,7 @@
     renderFilters();
     renderGrid();
     renderStudyLog();
+    loadQuestions(true);
   </script>
 </body>
 </html>

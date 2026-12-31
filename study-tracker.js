@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'cindy_study_log_v1';
+  const PASSCODE_KEY = 'cindy_ask_passcode';
   const IDLE_LIMIT_MS = 90 * 1000; // 90 秒无操作自动暂停计时
   const FLUSH_INTERVAL_MS = 10 * 1000; // 每 10 秒落盘一次
 
@@ -230,9 +231,23 @@
     return { todayKey, todaySec, totalSec, activeDays, streak };
   }
 
+  function getSavedPasscode() {
+    try { return window.localStorage.getItem(PASSCODE_KEY) || ''; } catch (_) { return ''; }
+  }
+
+  function savePasscode(val) {
+    try {
+      if (val) window.localStorage.setItem(PASSCODE_KEY, val);
+      else window.localStorage.removeItem(PASSCODE_KEY);
+    } catch (_) {}
+  }
+
   // Expose public API
   window.CindyTracker = {
     STORAGE_KEY,
+    PASSCODE_KEY,
+    getSavedPasscode,
+    savePasscode,
     load,
     save,
     getDateKey,
@@ -377,8 +392,137 @@
       .cindy-trk-pill.paused .cindy-trk-time {
         color: #71717a;
       }
+      .cindy-ask-btn {
+        border: none;
+        background: transparent;
+        color: #18181b;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        transition: color 0.15s ease;
+      }
+      .cindy-ask-btn:hover {
+        color: #d97706;
+      }
+      .cindy-ask-pop {
+        position: fixed;
+        right: 16px;
+        bottom: 58px;
+        z-index: 10000;
+        width: min(320px, calc(100vw - 24px));
+        background: rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(24, 24, 27, 0.12);
+        border-radius: 16px;
+        box-shadow: 0 18px 42px rgba(24, 24, 27, 0.16);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 14px 15px 13px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: #18181b;
+        display: none;
+      }
+      .cindy-ask-pop.open { display: block; }
+      .cindy-ask-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .cindy-ask-close {
+        border: none;
+        background: transparent;
+        color: #71717a;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 2px 5px;
+      }
+      .cindy-ask-ctx {
+        font-size: 11.5px;
+        color: #71717a;
+        margin-bottom: 8px;
+      }
+      .cindy-ask-pop textarea {
+        width: 100%;
+        min-height: 82px;
+        resize: vertical;
+        border: 1px solid #d4d4d8;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #18181b;
+        background: #fafafa;
+        outline: none;
+      }
+      .cindy-ask-pop textarea:focus {
+        border-color: #18181b;
+        background: #fff;
+      }
+      .cindy-ask-pass {
+        width: 100%;
+        margin-top: 7px;
+        border: 1px solid #d4d4d8;
+        border-radius: 9px;
+        padding: 6px 9px;
+        font-family: inherit;
+        font-size: 12.5px;
+        outline: none;
+        display: none;
+      }
+      .cindy-ask-pass.show { display: block; }
+      .cindy-ask-hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+      .cindy-ask-foot {
+        margin-top: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .cindy-ask-msg {
+        font-size: 11.5px;
+        color: #71717a;
+        min-height: 16px;
+        flex: 1;
+      }
+      .cindy-ask-msg.ok { color: #15803d; font-weight: 600; }
+      .cindy-ask-msg.err { color: #b91c1c; font-weight: 600; }
+      .cindy-ask-send {
+        border: none;
+        background: #18181b;
+        color: #fff;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .cindy-ask-send:disabled { opacity: 0.5; cursor: not-allowed; }
+      .cindy-ask-copy {
+        border: 1px solid #d4d4d8;
+        background: #fff;
+        color: #3f3f46;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: none;
+      }
+      .cindy-ask-copy.show { display: inline-flex; }
       @media print {
-        .cindy-trk-pill { display: none !important; }
+        .cindy-trk-pill, .cindy-ask-pop { display: none !important; }
       }
       @media (max-width: 520px) {
         .cindy-trk-pill {
@@ -386,6 +530,10 @@
           bottom: 10px;
           padding: 6px 11px;
           font-size: 12px;
+        }
+        .cindy-ask-pop {
+          right: 10px;
+          bottom: 50px;
         }
       }
     `;
@@ -399,8 +547,119 @@
       <span class="cindy-trk-sep"></span>
       <span class="cindy-trk-dot" aria-hidden="true"></span>
       <span class="cindy-trk-time" id="cindyTrkTime">00:00</span>
+      <span class="cindy-trk-sep"></span>
+      <button type="button" class="cindy-ask-btn" id="cindyAskToggle">? 提问</button>
     `;
     document.body.appendChild(pill);
+
+    const pop = document.createElement('div');
+    pop.className = 'cindy-ask-pop';
+    pop.innerHTML = `
+      <div class="cindy-ask-head">
+        <span>记个疑问</span>
+        <button type="button" class="cindy-ask-close" id="cindyAskClose" aria-label="关闭">×</button>
+      </div>
+      <div class="cindy-ask-ctx">关联：${meta.subjectLabel} · ${meta.title}</div>
+      <textarea id="cindyAskText" maxlength="1000" placeholder="哪一步没看懂？写下来直接发给老师…"></textarea>
+      <input type="password" class="cindy-ask-pass" id="cindyAskPass" placeholder="输入提问口令（仅需输一次）" />
+      <input type="text" class="cindy-ask-hp" id="cindyAskHp" tabindex="-1" autocomplete="off" />
+      <div class="cindy-ask-foot">
+        <span class="cindy-ask-msg" id="cindyAskMsg"></span>
+        <button type="button" class="cindy-ask-copy" id="cindyAskCopy">复制</button>
+        <button type="button" class="cindy-ask-send" id="cindyAskSend">发送</button>
+      </div>
+    `;
+    document.body.appendChild(pop);
+
+    const toggleBtn = pill.querySelector('#cindyAskToggle');
+    const closeBtn = pop.querySelector('#cindyAskClose');
+    const textEl = pop.querySelector('#cindyAskText');
+    const passEl = pop.querySelector('#cindyAskPass');
+    const hpEl = pop.querySelector('#cindyAskHp');
+    const msgEl = pop.querySelector('#cindyAskMsg');
+    const sendBtn = pop.querySelector('#cindyAskSend');
+    const copyBtn = pop.querySelector('#cindyAskCopy');
+
+    passEl.value = getSavedPasscode();
+
+    const closePop = () => pop.classList.remove('open');
+    toggleBtn.addEventListener('click', () => {
+      const opening = !pop.classList.contains('open');
+      pop.classList.toggle('open');
+      if (opening) {
+        msgEl.textContent = '';
+        msgEl.className = 'cindy-ask-msg';
+        copyBtn.classList.remove('show');
+        textEl.focus();
+      }
+    });
+    closeBtn.addEventListener('click', closePop);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && pop.classList.contains('open')) closePop();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const txt = `[${meta.subjectLabel}] ${meta.title}\n${textEl.value.trim()}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        msgEl.textContent = '已复制，粘贴发微信即可';
+        msgEl.className = 'cindy-ask-msg ok';
+      } catch (_) {
+        msgEl.textContent = '请手动长按复制文本框内容';
+        msgEl.className = 'cindy-ask-msg';
+      }
+    });
+
+    sendBtn.addEventListener('click', async () => {
+      const content = textEl.value.trim();
+      if (content.length < 2) {
+        msgEl.textContent = '再多写几个字吧';
+        msgEl.className = 'cindy-ask-msg err';
+        return;
+      }
+      sendBtn.disabled = true;
+      msgEl.textContent = '正在发送…';
+      msgEl.className = 'cindy-ask-msg';
+      copyBtn.classList.remove('show');
+      const passcode = passEl.value.trim();
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject: meta.subject,
+            problemTitle: meta.title,
+            pageUrl: window.location.href,
+            content,
+            passcode,
+            website: hpEl.value,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          if (data.needPasscode) {
+            passEl.classList.add('show');
+            passEl.focus();
+          }
+          msgEl.textContent = data.error || '发送失败，可先复制发微信';
+          msgEl.className = 'cindy-ask-msg err';
+          copyBtn.classList.add('show');
+          return;
+        }
+        if (passcode) savePasscode(passcode);
+        textEl.value = '';
+        msgEl.textContent = '已发送给老师！';
+        msgEl.className = 'cindy-ask-msg ok';
+        setTimeout(closePop, 1200);
+      } catch (_) {
+        msgEl.textContent = '当前环境未接后端，可复制发微信';
+        msgEl.className = 'cindy-ask-msg err';
+        copyBtn.classList.add('show');
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
     return {
       pill,
       timeEl: pill.querySelector('#cindyTrkTime'),
