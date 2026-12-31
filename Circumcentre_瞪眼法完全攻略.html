@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>外心坐标「瞪眼法」完全攻略 · 横距竖距互换技巧</title>
+  <style>
+    :root {
+      --bg: #faf7f1;
+      --surface: #ffffff;
+      --surface-soft: #f5f2eb;
+      --border: #e5dfd1;
+      --border-strong: #d4cbb7;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+
+      --c-a: #2563eb;       /* Point A blue */
+      --c-b: #7c3aed;       /* Point B violet */
+      --c-o: #e11d48;       /* Point O rose */
+      --c-4: #059669;       /* Arc length 4 emerald */
+      --c-6: #d97706;       /* Arc length 6 amber */
+      --c-ok: #16a34a;
+      --c-err: #dc2626;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(217, 119, 6, 0.07), transparent 40%),
+        radial-gradient(circle at 88% 8%, rgba(37, 99, 235, 0.07), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      min-height: 100vh;
+      padding: 18px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .title-area h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .badge.blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .title-area p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--c-o);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Cards & grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-pad { padding: 18px 20px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.88fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .section-head {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--c-o);
+      border-color: var(--c-o);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #be123c; border-color: #be123c; }
+    .btn-emerald {
+      background: var(--c-4);
+      border-color: var(--c-4);
+      color: #fff;
+    }
+    .btn-emerald:hover { background: #047857; }
+
+    /* Step pills */
+    .step-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .step-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .step-pill.active {
+      background: var(--c-o);
+      border-color: var(--c-o);
+      color: #fff;
+    }
+    .step-pill.done {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+
+    /* Handwritten-style stage */
+    .notebook-stage {
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 31px,
+          rgba(148, 163, 184, 0.19) 31px,
+          rgba(148, 163, 184, 0.19) 32px
+        ),
+        #fffdf9;
+      padding: 12px;
+    }
+
+    svg.diagram {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .step-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px 16px;
+      min-height: 215px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-box h3 {
+      font-size: 1.03rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--c-o);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .math-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.02rem;
+      text-align: center;
+    }
+
+    .c4 { color: var(--c-4); font-weight: 800; }
+    .c6 { color: var(--c-6); font-weight: 800; }
+    .ca { color: var(--c-a); font-weight: 800; }
+    .cb { color: var(--c-b); font-weight: 800; }
+    .co { color: var(--c-o); font-weight: 800; }
+
+    .callout {
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      border: 1px solid;
+      line-height: 1.55;
+    }
+    .callout.amber { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .callout.green { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .callout.red { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .callout.blue { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+
+    /* Compare strip */
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (max-width: 760px) {
+      .compare-row { grid-template-columns: 1fr; }
+    }
+    .speed-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    /* Lab controls */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .status-pill.ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .status-pill.bad { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    .control-group {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .mono-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.96rem;
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--c-o);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .chip:hover { background: #f1f5f9; }
+    .chip.active { background: #0f172a; border-color: #0f172a; color: #fff; }
+    .chip.ok-chip { background: #f0fdf4; border-color: #86efac; color: #15803d; }
+    .chip.bad-chip { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+
+    .metrics-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .metric {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .metric .mlabel { font-size: 0.74rem; color: var(--subtle); font-weight: 700; }
+    .metric .mval {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .metric .msub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .metric.match { background: #f0fdf4; border-color: #86efac; }
+    .metric.miss { background: #fef2f2; border-color: #fecaca; }
+
+    /* Rules grid */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 880px) {
+      .rules-grid { grid-template-columns: 1fr; }
+    }
+
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .rule-num {
+      font-size: 0.73rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    .flow-box {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 820px) {
+      .flow-steps { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 500px) {
+      .flow-steps { grid-template-columns: 1fr; }
+    }
+
+    .flow-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.83rem;
+    }
+    .flow-item strong { display: block; margin-bottom: 4px; color: var(--text); }
+
+    /* Quiz / Drill */
+    .drill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .drill-grid { grid-template-columns: 1fr; }
+    }
+
+    .drill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drill-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drill-input-row input {
+      width: 96px;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      text-align: center;
+    }
+    .drill-input-row input:focus {
+      outline: none;
+      border-color: var(--c-o);
+    }
+
+    .mini-table {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      gap: 4px 18px;
+      background: #fffdf9;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      align-self: flex-start;
+    }
+
+    .sol-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      display: none;
+    }
+    .sol-panel.show { display: block; }
+
+    /* Highlight transition */
+    .fade-layer { transition: opacity 0.25s ease; }
+
+    .step-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-area">
+        <h1>
+          <span class="badge">HKDSE 速算</span>
+          <span class="badge blue">横距竖距互换</span>
+          外心坐标「瞪眼法」完全攻略
+        </h1>
+        <p>不用展开二次方程，竖排写表 + 两个弧线交叉互换，5 秒钟瞪出 <em>k</em> = −2</p>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="story">👁️ 原题瞪眼法</button>
+        <button class="tab-btn" data-tab="lab">🎯 双圆互动验证</button>
+        <button class="tab-btn" data-tab="rules">⚠️ 避坑与通用版</button>
+        <button class="tab-btn" data-tab="drill">⚡ 4 题实战演练</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: Original Problem Animated Walkthrough -->
+    <section id="tab-story">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <span id="stageTitle">手稿动态还原 · 横距竖距配对法</span>
+            <span style="font-size:0.78rem;color:var(--subtle);">题：O(4, k) 到 A(8, 4)、B(−2, −6) 等距</span>
+          </div>
+          <div class="notebook-stage">
+            <svg id="storySvg" class="diagram" viewBox="0 0 600 440" aria-label="瞪眼法手稿动态步骤图">
+              <defs>
+                <marker id="st-arr-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                </marker>
+                <marker id="st-arr-6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                </marker>
+                <marker id="st-arr-dark" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+              </defs>
+              <g id="storyLayer"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="step-nav" id="storyStepsNav">
+            <button class="step-pill active" data-step="0">1. 去根号</button>
+            <button class="step-pill" data-step="1">2. x 数轴</button>
+            <button class="step-pill" data-step="2">3. 互换弧</button>
+            <button class="step-pill" data-step="3">4. y 数轴</button>
+            <button class="step-pill" data-step="4">5. 看圆图</button>
+          </div>
+
+          <div class="step-box" id="storyStepBox"></div>
+
+          <div class="step-footer">
+            <button class="btn" id="storyPrev">← 上一步</button>
+            <span style="font-size:0.8rem;color:var(--subtle);" id="storyCounter">第 1 / 5 步</span>
+            <button class="btn btn-primary" id="storyNext">下一步 →</button>
+          </div>
+
+          <div class="callout amber" id="storyTip" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Speed comparison -->
+      <div class="compare-row">
+        <div class="card card-pad">
+          <div style="font-size:0.95rem;font-weight:800;margin-bottom:8px;">
+            常规展开派
+            <span class="speed-badge" style="background:#f1f5f9;color:#475569;">约 45~60 秒 · 易错符号</span>
+          </div>
+          <div class="math-card" style="text-align:left;font-size:0.92rem;line-height:1.9;">
+            (4 − 8)² + (k − 4)² = (4 + 2)² + (k + 6)²<br>
+            16 + k² − 8k + 16 = 36 + k² + 12k + 36<br>
+            32 − 8k = 72 + 12k<br>
+            20k = −40 &nbsp;⇒&nbsp; <strong>k = −2</strong>
+          </div>
+        </div>
+        <div class="card card-pad" style="border-color:#86efac;background:#f8fffb;">
+          <div style="font-size:0.95rem;font-weight:800;margin-bottom:8px;">
+            老师瞪眼法
+            <span class="speed-badge" style="background:#dcfce7;color:#15803d;">约 5 秒 · 几乎零计算</span>
+          </div>
+          <div class="math-card" style="text-align:left;font-size:0.92rem;line-height:1.9;border-color:#bbf7d0;">
+            1. <strong>x 跨度</strong>：x₃=4 到 8 差 <span class="c4">4</span>，到 −2 差 <span class="c6">6</span>（总长 10）<br>
+            2. <strong>y 跨度</strong>：4 到 −6 总长也是 <strong>10</strong> → 直接<strong>互换</strong>！<br>
+            3. <strong>横谁近竖谁远</strong>：离 A(8) 近 → 离 A(4) 远 <span class="c6">6</span><br>
+            4. 4 − <span class="c6">6</span> = <strong>−2</strong>（顺手验：−2 − (−6) = <span class="c4">4</span> ✔）
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Interactive Dual-Circle & Number-Line Lab -->
+    <section id="tab-lab" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <span id="labTitle">实时坐标图：两个圆何时重合？</span>
+            <span id="labStatus" class="status-pill ok">● 两圆完美重合！OA = OB = √52</span>
+          </div>
+          <div style="padding:10px;background:#fcfdff;">
+            <svg id="labSvg" class="diagram" viewBox="0 0 600 470" aria-label="双圆重合验证交互图"></svg>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div style="font-size:0.8rem;font-weight:800;color:var(--subtle);margin-bottom:7px;">切换练习场景</div>
+            <div class="tag-row" id="scenarioBtns">
+              <button class="chip active" data-sc="orig">原题 (斜率 +1)</button>
+              <button class="chip" data-sc="neg">负斜率 (斜率 −1)</button>
+              <button class="chip" data-sc="nonspecial">进阶 (斜率 +1/2)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="slider-head">
+              <span>拖动外心纵坐标 <span class="co">k</span></span>
+              <span class="mono-val co" id="labKVal">k = −2</span>
+            </div>
+            <input type="range" id="labKSlider" min="-8" max="6" step="0.5" value="-2" />
+            <div class="preset-row" id="labPresets"></div>
+          </div>
+
+          <div class="metrics-2">
+            <div class="metric" id="labOACard">
+              <div class="mlabel" style="color:var(--c-a);">● OA²（到 A 的距离平方）</div>
+              <div class="mval" id="labOAVal">52</div>
+              <div class="msub" id="labOASub">4² + 6² = 16 + 36</div>
+            </div>
+            <div class="metric" id="labOBCard">
+              <div class="mlabel" style="color:var(--c-b);">● OB²（到 B 的距离平方）</div>
+              <div class="mval" id="labOBVal">52</div>
+              <div class="msub" id="labOBSub">6² + 4² = 36 + 16</div>
+            </div>
+          </div>
+
+          <div class="control-group" style="background:#fffdf9;">
+            <div style="font-size:0.78rem;font-weight:800;color:var(--subtle);margin-bottom:6px;">实时竖排配对表</div>
+            <div id="labPairTable" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.88rem;line-height:1.8;"></div>
+          </div>
+
+          <div class="callout green" id="labInsight"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Pitfalls & Generalized Upgrade -->
+    <section id="tab-rules" class="hidden">
+      <div class="rules-grid">
+        <div class="rule-card">
+          <span class="rule-num" style="background:#fef3c7;color:#b45309;">铁律 1 · 别把弧装反</span>
+          <h3 style="font-size:1.02rem;">口诀：「横谁近，竖谁远」</h3>
+          <p style="font-size:0.86rem;color:var(--muted);">
+            互换后不是随便放的！必须让<strong>横向近的点，纵向变远</strong>，两个直角三角形才能一边长 4、一边长 6。
+          </p>
+          <div class="callout red" style="font-size:0.8rem;">
+            <strong>反例（装反了）：</strong>原题里如果误把 4 放 A(4) 旁边得到 <strong>k = 0</strong>：<br>
+            • OA² = 4² + 4² = <strong>32</strong><br>
+            • OB² = 6² + 6² = <strong>72</strong>（大错特错！）
+          </div>
+          <div class="callout green" style="font-size:0.8rem;">
+            <strong>正例：</strong>O(4) 离 A(8) <strong>近 (4)</strong> → 离 A(y=4) 就得 <strong>远 (6)</strong> → <strong>k = −2</strong>，两边都是 4² + 6² = <strong>52</strong>！
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <span class="rule-num" style="background:#dcfce7;color:#15803d;">铁律 2 · 什么时候能直接互换？</span>
+          <h3 style="font-size:1.02rem;">一看总跨度：|Δx<sub>AB</sub>| = |Δy<sub>AB</sub>|</h3>
+          <p style="font-size:0.86rem;color:var(--muted);">
+            原题 x 总长 = |8 − (−2)| = <strong>10</strong>，y 总长 = |4 − (−6)| = <strong>10</strong>（本质就是 <strong>AB 斜率 = ±1</strong>）。只要两个总跨度相等，<strong>直接互换一定 100% 命中唯一解！</strong>
+          </p>
+          <div class="callout blue" style="font-size:0.8rem;">
+            <strong>注意方向！</strong><br>
+            • 若 AB 是 ↗（斜率 +1）：外心 x 往左偏，y 就往<strong>下</strong>偏（在区间内找）。<br>
+            • 若 AB 是 ↘（斜率 −1）：同样满足「横谁近、竖谁远」，照着表验 <code>a²+c² = b²+d²</code> 就不会错！
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <span class="rule-num" style="background:#dbeafe;color:#1d4ed8;">进阶 3 · 跨度不相等怎么办？</span>
+          <h3 style="font-size:1.02rem;">差平方升级版（照样秒杀）</h3>
+          <p style="font-size:0.86rem;color:var(--muted);">
+            如果 |x₁ − x₂| ≠ |y₁ − y₂|，千万<strong>别硬互换</strong>！用同一条等式变形即可：
+          </p>
+          <div class="math-card" style="font-size:0.9rem;">
+            a² + c² = b² + d²<br>
+            ⇒ <strong>(c − d)(c + d) = b² − a²</strong>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted);">
+            例：A(5, 6), B(−3, 2), O(2, k)：<br>
+            • a = 3, b = 5 ⇒ b² − a² = <strong>16</strong><br>
+            • y 总长 c + d = 6 − 2 = <strong>4</strong> ⇒ c − d = 16÷4 = <strong>4</strong><br>
+            • 马上得出 c = 4, d = 0 ⇒ <strong>k = 2</strong>！<br>
+            （验：3²+4² = 5²+0² = 25 ✔）
+          </p>
+        </div>
+      </div>
+
+      <div class="flow-box">
+        <div style="font-size:1rem;font-weight:800;">一表看懂：拿到外心 / 等距选择题，大脑按这 4 步走</div>
+        <div class="flow-steps">
+          <div class="flow-item">
+            <strong style="color:var(--c-4);">Step 1 · 竖排写表</strong>
+            把 A(x₁,y₁)、B(x₂,y₂)、O(x₃,k) 上下对齐，先算出两个横距 <strong>a = |x₃−x₁|</strong>、<strong>b = |x₃−x₂|</strong>。
+          </div>
+          <div class="flow-item">
+            <strong style="color:var(--c-6);">Step 2 · 比总跨度</strong>
+            看 <strong>|x₁−x₂|</strong> 和 <strong>|y₁−y₂|</strong> 相不相等？<br>
+            相等 → 恭喜，直接进入 Step 3 互换！
+          </div>
+          <div class="flow-item">
+            <strong style="color:var(--c-o);">Step 3 · 互换或差平方</strong>
+            • 相等：<strong>横近竖远</strong>，把 (a,b) 交叉配给 y。<br>
+            • 不等：用 <strong>(c−d)(c+d)=b²−a²</strong> 或把选择题选项代入心算。
+          </div>
+          <div class="flow-item">
+            <strong style="color:var(--c-a);">Step 4 · 2 秒口算验真</strong>
+            不管用哪招，最后一定口算一下：<br>
+            <strong>a² + c²</strong> 是否等于 <strong>b² + d²</strong>？相等就稳拿分！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 4 Practice Drills -->
+    <section id="tab-drill" class="hidden">
+      <div class="callout blue" style="margin-bottom:14px;">
+        <strong>实战规则：</strong>尽量别动笔展开二次方程！先瞪出 <strong>a, b</strong> → 判断总跨度 → 互换或用差平方得出 <strong>k</strong> → 最后口算验一遍 <code>a²+c² = b²+d²</code>。
+      </div>
+      <div class="drill-grid" id="drillGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      // Tab switching
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabSections = {
+        story: document.getElementById('tab-story'),
+        lab: document.getElementById('tab-lab'),
+        rules: document.getElementById('tab-rules'),
+        drill: document.getElementById('tab-drill'),
+      };
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+          Object.entries(tabSections).forEach(([k, sec]) => sec.classList.toggle('hidden', k !== target));
+          if (target === 'lab') renderLab();
+        });
+      });
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      }
+
+      function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+      function textEl(parent, x, y, txt, opts = {}) {
+        const t = svgEl('text', {
+          x, y,
+          fill: opts.fill || '#0f172a',
+          'font-size': opts.size || 14,
+          'font-weight': opts.weight || 700,
+          'text-anchor': opts.anchor || 'middle',
+          'font-family': opts.mono ? 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' : 'inherit',
+        });
+        t.textContent = txt;
+        parent.appendChild(t);
+        return t;
+      }
+
+      // ================= TAB 1: STORY WALKTHROUGH =================
+      const storyLayer = document.getElementById('storyLayer');
+      const storyStepsNav = document.querySelectorAll('#storyStepsNav .step-pill');
+      const storyStepBox = document.getElementById('storyStepBox');
+      const storyTip = document.getElementById('storyTip');
+      const storyCounter = document.getElementById('storyCounter');
+      const storyPrev = document.getElementById('storyPrev');
+      const storyNext = document.getElementById('storyNext');
+      const stageTitle = document.getElementById('stageTitle');
+
+      let storyStep = 0;
+
+      function renderStorySvg(step) {
+        clear(storyLayer);
+
+        if (step <= 3) {
+          stageTitle.textContent = '手稿动态还原 · 横距竖距配对法';
+          // Top: Formula box (always visible from step 0, dims later)
+          const fAlpha = step === 0 ? 1 : 0.42;
+          const fg = svgEl('g', { opacity: fAlpha });
+          fg.appendChild(svgEl('rect', { x: 356, y: 122, width: 222, height: 112, rx: 12, fill: '#fff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+          textEl(fg, 467, 152, '√( (x₃−x₁)² + (y₃−y₁)² )', { size: 13.5, fill: '#334155', mono: true });
+          textEl(fg, 467, 174, '↓ 两边平方，去根号！', { size: 12, fill: '#e11d48', weight: 800 });
+          textEl(fg, 467, 200, 'Δx₁² + Δy₁² = Δx₂² + Δy₂²', { size: 13.5, fill: '#0f172a', mono: true, weight: 800 });
+          textEl(fg, 467, 222, '只要配成：4² + 6² = 6² + 4²', { size: 11.5, fill: '#059669', weight: 700 });
+          storyLayer.appendChild(fg);
+
+          // Step 0 highlight: double-circle intuition sketch (from teacher's top-left note!)
+          const cg = svgEl('g', { opacity: step === 0 ? 1 : 0.5 });
+          cg.appendChild(svgEl('circle', { cx: 88, cy: 74, r: 38, fill: 'rgba(37,99,235,0.05)', stroke: '#94a3b8', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+          cg.appendChild(svgEl('circle', { cx: 88, cy: 74, r: 22, fill: 'rgba(225,29,72,0.06)', stroke: '#e11d48', 'stroke-width': 1.5 }));
+          cg.appendChild(svgEl('circle', { cx: 88, cy: 74, r: 3.5, fill: '#e11d48' }));
+          cg.appendChild(svgEl('circle', { cx: 69, cy: 84, r: 3.5, fill: '#7c3aed' }));
+          cg.appendChild(svgEl('circle', { cx: 118, cy: 52, r: 3.5, fill: '#2563eb' }));
+          textEl(cg, 88, 128, '等距 = 两点同在一个圆上', { size: 11, fill: '#64748b' });
+          storyLayer.appendChild(cg);
+
+          // Top Number Line: x (-2, 4, 8)
+          if (step >= 1) {
+            const xg = svgEl('g');
+            // axis
+            xg.appendChild(svgEl('line', { x1: 185, y1: 76, x2: 535, y2: 76, stroke: '#0f172a', 'stroke-width': 2.2, 'marker-end': 'url(#st-arr-dark)' }));
+            textEl(xg, 550, 81, 'x 轴', { size: 12.5, fill: '#475569', anchor: 'start' });
+            // scale: -2 -> 225, 4 -> 375 (6*25=150), 8 -> 475 (4*25=100)
+            const pts = [
+              { x: 225, lbl: '−2', sub: 'B', col: '#7c3aed' },
+              { x: 375, lbl: '4', sub: 'O', col: '#e11d48' },
+              { x: 475, lbl: '8', sub: 'A', col: '#2563eb' },
+            ];
+            pts.forEach(p => {
+              xg.appendChild(svgEl('line', { x1: p.x, y1: 70, x2: p.x, y2: 82, stroke: p.col, 'stroke-width': 2.5 }));
+              xg.appendChild(svgEl('circle', { cx: p.x, cy: 76, r: 4.5, fill: p.col }));
+              textEl(xg, p.x, 100, p.lbl, { size: 15, fill: p.col, mono: true });
+              textEl(xg, p.x, 114, p.sub, { size: 11, fill: p.col });
+            });
+            // arc 6 (-2 to 4)
+            xg.appendChild(svgEl('path', { d: 'M 225 70 Q 300 18 375 70', fill: 'none', stroke: '#d97706', 'stroke-width': 3 }));
+            textEl(xg, 300, 36, '6', { size: 17, fill: '#d97706', mono: true, weight: 800 });
+            // arc 4 (4 to 8)
+            xg.appendChild(svgEl('path', { d: 'M 375 70 Q 425 28 475 70', fill: 'none', stroke: '#059669', 'stroke-width': 3 }));
+            textEl(xg, 425, 42, '4', { size: 17, fill: '#059669', mono: true, weight: 800 });
+            textEl(xg, 350, 20, 'x 总跨度 = 6 + 4 = 10', { size: 12, fill: '#475569' });
+            storyLayer.appendChild(xg);
+          }
+
+          // Center Table (recreating teacher's exact layout!)
+          const tg = svgEl('g');
+          tg.appendChild(svgEl('rect', { x: 105, y: 152, width: 224, height: 146, rx: 14, fill: '#fff', stroke: step === 2 ? '#e11d48' : '#d4cbb7', 'stroke-width': step === 2 ? 2.4 : 1.5 }));
+          textEl(tg, 165, 192, 'x₁ =  8', { size: 16, fill: '#2563eb', mono: true });
+          textEl(tg, 165, 232, 'x₂ = −2', { size: 16, fill: '#7c3aed', mono: true });
+          textEl(tg, 165, 272, 'x₃ =  4', { size: 16, fill: '#e11d48', mono: true });
+
+          textEl(tg, 272, 192, 'y₁ =  4', { size: 16, fill: '#2563eb', mono: true });
+          textEl(tg, 272, 232, 'y₂ = −6', { size: 16, fill: '#7c3aed', mono: true });
+          textEl(tg, 272, 272, step >= 3 ? 'y₃ = −2' : 'y₃ = Ans', { size: 16, fill: step >= 3 ? '#15803d' : '#e11d48', mono: true });
+
+          // Left arcs on table (x differences)
+          if (step >= 1) {
+            // outer arc: x3(4) to x1(8) = 4
+            tg.appendChild(svgEl('path', { d: 'M 118 186 Q 42 228 118 268', fill: 'none', stroke: '#059669', 'stroke-width': 3 }));
+            tg.appendChild(svgEl('rect', { x: 56, y: 215, width: 24, height: 22, rx: 6, fill: '#ecfdf5', stroke: '#059669', 'stroke-width': 1.2 }));
+            textEl(tg, 68, 231, '4', { size: 14.5, fill: '#059669', mono: true });
+
+            // inner arc: x3(4) to x2(-2) = 6
+            tg.appendChild(svgEl('path', { d: 'M 118 228 Q 84 248 118 268', fill: 'none', stroke: '#d97706', 'stroke-width': 3 }));
+            tg.appendChild(svgEl('rect', { x: 87, y: 238, width: 22, height: 20, rx: 5, fill: '#fffbeb', stroke: '#d97706', 'stroke-width': 1.2 }));
+            textEl(tg, 98, 253, '6', { size: 13.5, fill: '#d97706', mono: true });
+          }
+
+          // Right arcs on table (y differences swapped!)
+          if (step >= 2) {
+            // outer arc: y3 to y1(4) = 6 (amber!)
+            tg.appendChild(svgEl('path', { d: 'M 314 186 Q 394 228 314 268', fill: 'none', stroke: '#d97706', 'stroke-width': 3 }));
+            tg.appendChild(svgEl('rect', { x: 348, y: 215, width: 24, height: 22, rx: 6, fill: '#fffbeb', stroke: '#d97706', 'stroke-width': 1.2 }));
+            textEl(tg, 360, 231, '6', { size: 14.5, fill: '#d97706', mono: true });
+
+            // inner arc: y3 to y2(-6) = 4 (emerald!)
+            tg.appendChild(svgEl('path', { d: 'M 314 228 Q 346 248 314 268', fill: 'none', stroke: '#059669', 'stroke-width': 3 }));
+            tg.appendChild(svgEl('rect', { x: 320, y: 238, width: 22, height: 20, rx: 5, fill: '#ecfdf5', stroke: '#059669', 'stroke-width': 1.2 }));
+            textEl(tg, 331, 253, '4', { size: 13.5, fill: '#059669', mono: true });
+
+            // Cross swap hint arrow at bottom of table
+            tg.appendChild(svgEl('path', { d: 'M 68 292 Q 216 332 360 292', fill: 'none', stroke: '#059669', 'stroke-width': 1.8, 'stroke-dasharray': '5 4', opacity: 0.7 }));
+            textEl(tg, 217, 323, '横距 (4, 6)  ⇄  竖距互换 (6, 4)', { size: 12.5, fill: '#be123c', weight: 800 });
+          }
+
+          storyLayer.appendChild(tg);
+
+          // Bottom Number Line: y (-6, -2, 4)
+          if (step >= 3) {
+            const yg = svgEl('g');
+            yg.appendChild(svgEl('line', { x1: 125, y1: 392, x2: 495, y2: 392, stroke: '#0f172a', 'stroke-width': 2.2, 'marker-end': 'url(#st-arr-dark)' }));
+            textEl(yg, 512, 397, 'y 轴', { size: 12.5, fill: '#475569', anchor: 'start' });
+            // scale: -6 -> 175, -2 -> 275 (4*25=100), 4 -> 425 (6*25=150)
+            const ypts = [
+              { x: 175, lbl: '−6', sub: 'B', col: '#7c3aed' },
+              { x: 275, lbl: '−2', sub: 'Ans!', col: '#15803d', hi: true },
+              { x: 425, lbl: '4', sub: 'A', col: '#2563eb' },
+            ];
+            ypts.forEach(p => {
+              yg.appendChild(svgEl('line', { x1: p.x, y1: 386, x2: p.x, y2: 398, stroke: p.col, 'stroke-width': 2.5 }));
+              yg.appendChild(svgEl('circle', { cx: p.x, cy: 392, r: p.hi ? 6.5 : 4.5, fill: p.col }));
+              if (p.hi) {
+                yg.appendChild(svgEl('circle', { cx: p.x, cy: 392, r: 12, fill: 'none', stroke: '#16a34a', 'stroke-width': 2 }));
+              }
+              textEl(yg, p.x, 417, p.lbl, { size: p.hi ? 17 : 15, fill: p.col, mono: true });
+              textEl(yg, p.x, 432, p.sub, { size: 11, fill: p.col });
+            });
+            // arc 4 (-6 to -2)
+            yg.appendChild(svgEl('path', { d: 'M 175 386 Q 225 344 275 386', fill: 'none', stroke: '#059669', 'stroke-width': 3 }));
+            textEl(yg, 225, 358, '4', { size: 17, fill: '#059669', mono: true });
+            // arc 6 (-2 to 4)
+            yg.appendChild(svgEl('path', { d: 'M 275 386 Q 350 334 425 386', fill: 'none', stroke: '#d97706', 'stroke-width': 3 }));
+            textEl(yg, 350, 352, '6', { size: 17, fill: '#d97706', mono: true });
+            storyLayer.appendChild(yg);
+          }
+        } else {
+          // Step 4: Geometric proof — congruent 4-6-√52 right triangles & circumcircle!
+          stageTitle.textContent = '几何印证 · 两个全等的 4–6–√52 直角三角形';
+          const ox = 270, oy = 250, scale = 20;
+          const map = (x, y) => ({ x: ox + x * scale, y: oy - y * scale });
+
+          // Grid lines
+          for (let gx = -5; gx <= 11; gx++) {
+            const p = map(gx, 0);
+            storyLayer.appendChild(svgEl('line', { x1: p.x, y1: 24, x2: p.x, y2: 416, stroke: gx === 0 ? '#94a3b8' : '#e2e8f0', 'stroke-width': gx === 0 ? 1.5 : 1 }));
+          }
+          for (let gy = -8; gy <= 8; gy++) {
+            const p = map(0, gy);
+            storyLayer.appendChild(svgEl('line', { x1: 60, y1: p.y, x2: 540, y2: p.y, stroke: gy === 0 ? '#94a3b8' : '#e2e8f0', 'stroke-width': gy === 0 ? 1.5 : 1 }));
+          }
+
+          const A = map(8, 4);
+          const B = map(-2, -6);
+          const O = map(4, -2);
+          const C_A = map(4, 4);   // right-angle corner for O-A
+          const C_B = map(-2, -2); // right-angle corner for O-B
+          const rPx = Math.sqrt(52) * scale;
+
+          // Vertical line x = 4
+          storyLayer.appendChild(svgEl('line', { x1: O.x, y1: 24, x2: O.x, y2: 416, stroke: '#e11d48', 'stroke-width': 1.4, 'stroke-dasharray': '5 5', opacity: 0.55 }));
+          textEl(storyLayer, O.x + 8, 40, 'x = 4', { size: 12, fill: '#e11d48', anchor: 'start' });
+
+          // Circumcircle
+          storyLayer.appendChild(svgEl('circle', { cx: O.x, cy: O.y, r: rPx, fill: 'rgba(22,163,74,0.05)', stroke: '#16a34a', 'stroke-width': 2.2, 'stroke-dasharray': '6 4' }));
+
+          // Triangle for OA: O -> C_A(4,4) -> A(8,4)
+          storyLayer.appendChild(svgEl('polygon', { points: `${O.x},${O.y} ${C_A.x},${C_A.y} ${A.x},${A.y}`, fill: 'rgba(37,99,235,0.09)', stroke: 'none' }));
+          storyLayer.appendChild(svgEl('line', { x1: O.x, y1: O.y, x2: C_A.x, y2: C_A.y, stroke: '#d97706', 'stroke-width': 3.2 }));
+          storyLayer.appendChild(svgEl('line', { x1: C_A.x, y1: C_A.y, x2: A.x, y2: A.y, stroke: '#059669', 'stroke-width': 3.2 }));
+          storyLayer.appendChild(svgEl('line', { x1: O.x, y1: O.y, x2: A.x, y2: A.y, stroke: '#2563eb', 'stroke-width': 2.8 }));
+          // right angle mark at C_A
+          storyLayer.appendChild(svgEl('path', { d: `M ${C_A.x} ${C_A.y + 10} L ${C_A.x + 10} ${C_A.y + 10} L ${C_A.x + 10} ${C_A.y}`, fill: 'none', stroke: '#64748b', 'stroke-width': 1.4 }));
+
+          // Triangle for OB: O -> C_B(-2,-2) -> B(-2,-6)
+          storyLayer.appendChild(svgEl('polygon', { points: `${O.x},${O.y} ${C_B.x},${C_B.y} ${B.x},${B.y}`, fill: 'rgba(124,58,237,0.09)', stroke: 'none' }));
+          storyLayer.appendChild(svgEl('line', { x1: O.x, y1: O.y, x2: C_B.x, y2: C_B.y, stroke: '#d97706', 'stroke-width': 3.2 }));
+          storyLayer.appendChild(svgEl('line', { x1: C_B.x, y1: C_B.y, x2: B.x, y2: B.y, stroke: '#059669', 'stroke-width': 3.2 }));
+          storyLayer.appendChild(svgEl('line', { x1: O.x, y1: O.y, x2: B.x, y2: B.y, stroke: '#7c3aed', 'stroke-width': 2.8 }));
+          // right angle mark at C_B
+          storyLayer.appendChild(svgEl('path', { d: `M ${C_B.x + 10} ${C_B.y} L ${C_B.x + 10} ${C_B.y + 10} L ${C_B.x} ${C_B.y + 10}`, fill: 'none', stroke: '#64748b', 'stroke-width': 1.4 }));
+
+          // Leg labels
+          textEl(storyLayer, C_A.x - 16, (O.y + C_A.y) / 2 + 5, '6', { size: 15, fill: '#d97706', mono: true });
+          textEl(storyLayer, (C_A.x + A.x) / 2, C_A.y - 10, '4', { size: 15, fill: '#059669', mono: true });
+          textEl(storyLayer, (O.x + C_B.x) / 2, C_B.y - 10, '6', { size: 15, fill: '#d97706', mono: true });
+          textEl(storyLayer, C_B.x - 16, (C_B.y + B.y) / 2 + 5, '4', { size: 15, fill: '#059669', mono: true });
+          textEl(storyLayer, (O.x + A.x) / 2 + 20, (O.y + A.y) / 2 + 12, '√52', { size: 12.5, fill: '#2563eb', mono: true });
+          textEl(storyLayer, (O.x + B.x) / 2 + 12, (O.y + B.y) / 2 + 20, '√52', { size: 12.5, fill: '#7c3aed', mono: true });
+
+          // Points
+          storyLayer.appendChild(svgEl('circle', { cx: A.x, cy: A.y, r: 6.5, fill: '#2563eb', stroke: '#fff', 'stroke-width': 2 }));
+          textEl(storyLayer, A.x + 10, A.y - 10, 'A(8, 4)', { size: 13.5, fill: '#2563eb', anchor: 'start' });
+
+          storyLayer.appendChild(svgEl('circle', { cx: B.x, cy: B.y, r: 6.5, fill: '#7c3aed', stroke: '#fff', 'stroke-width': 2 }));
+          textEl(storyLayer, B.x - 10, B.y + 18, 'B(−2, −6)', { size: 13.5, fill: '#7c3aed', anchor: 'end' });
+
+          storyLayer.appendChild(svgEl('circle', { cx: O.x, cy: O.y, r: 7, fill: '#e11d48', stroke: '#fff', 'stroke-width': 2 }));
+          textEl(storyLayer, O.x + 12, O.y + 18, 'O(4, −2)', { size: 14, fill: '#e11d48', anchor: 'start' });
+        }
+      }
+
+      const storyContent = [
+        {
+          title: '先去根号：距离相等 = 两个平方和相等',
+          html: `
+            <p>外心 <span class="co">O(4, k)</span> 到 <span class="ca">A(8, 4)</span> 和 <span class="cb">B(−2, −6)</span> 距离相等，就像两个点落在同一个圆上。</p>
+            <div class="math-card">
+              OA² = OB² &nbsp;⇒&nbsp; Δx₁² + Δy₁² = Δx₂² + Δy₂²
+            </div>
+            <p style="font-size:0.86rem;color:var(--muted);">这里不需要把 <em>(k − 4)²</em> 展开！我们直接找两个整数<strong>横距与竖距互换</strong>，让两边变成 <strong>a² + b² = b² + a²</strong>。</p>
+          `,
+          tip: '💡 <strong>核心思想：</strong>别跟符号和平方硬刚，直接用「两对差距互换」凑出 <code>a²+b² = b²+a²</code>！',
+        },
+        {
+          title: '只看 x：画出 −2、4、8 找两个横距',
+          html: `
+            <p>把三个点的 x 坐标竖排写下来，在上方画数轴：</p>
+            <div class="math-card">
+              • <span class="co">O(4)</span> 到 <span class="ca">A(8)</span> 的距离 = <span class="c4">4</span><br>
+              • <span class="co">O(4)</span> 到 <span class="cb">B(−2)</span> 的距离 = <span class="c6">6</span>
+            </div>
+            <p style="font-size:0.86rem;color:var(--muted);">顺眼扫一下总跨度：<strong>8 − (−2) = 10</strong>。再偷偷瞟一眼 y 的总跨度：<strong>4 − (−6) = 10</strong> —— <strong>一样长！</strong>这就意味着可以直接互换！</p>
+          `,
+          tip: '💡 <strong>关键检查：</strong>x 总跨度 = 10，y 总跨度 = 10，所以一定存在完美的 <code>(4, 6) ⇄ (6, 4)</code> 互换！',
+        },
+        {
+          title: '精髓一步：把左侧的 (4, 6) 交叉换到右侧！',
+          html: `
+            <p>左侧是 <span class="c4">4</span> 和 <span class="c6">6</span>，要想让 <strong>Δx₁² + Δy₁² = Δx₂² + Δy₂²</strong>，右侧就必须凑出：</p>
+            <div class="math-card">
+              <span class="c4">4²</span> + <span class="c6">6²</span> &nbsp;=&nbsp; <span class="c6">6²</span> + <span class="c4">4²</span>
+            </div>
+            <p style="font-size:0.86rem;color:var(--muted);">所以记住口诀 <strong>「横谁近，竖谁远」</strong>：<br>
+              • 到 <span class="ca">A</span> 横距是 <span class="c4">4</span> → 竖距就要配 <span class="c6">6</span><br>
+              • 到 <span class="cb">B</span> 横距是 <span class="c6">6</span> → 竖距就要配 <span class="c4">4</span></p>
+          `,
+          tip: '⚠️ <strong>千万别装反：</strong>如果把 4 配给 A、6 配给 B，就会变成 4²+4² ≠ 6²+6²（去「避坑」页有专门反例）。',
+        },
+        {
+          title: '落回 y 数轴，一眼读出 k = −2',
+          html: `
+            <p>在 <strong>−6</strong> 到 <strong>4</strong> 这条总长为 10 的线段上，找一个点：</p>
+            <div class="math-card">
+              离 <span class="cb">−6</span> 差 <span class="c4">4</span>，离 <span class="ca">4</span> 差 <span class="c6">6</span><br>
+              ⇒ &nbsp; −6 + <span class="c4">4</span> = <strong style="color:#15803d;">−2</strong> &nbsp;（且 4 − <span class="c6">6</span> = <strong style="color:#15803d;">−2</strong> ✔）
+            </div>
+            <p style="font-size:0.86rem;color:var(--muted);">两边算出来都是 <strong>−2</strong>，100% 确定正确答案就是 <strong>k = −2（选 A）</strong>！</p>
+          `,
+          tip: '✅ <strong>为什么不用再担心第二个解？</strong>因为展开后 <em>k²</em> 会消掉，本质是一次方程，<strong>全宇宙只有一个解</strong>！',
+        },
+        {
+          title: '拉远看几何：其实是两个全等直角三角形！',
+          html: `
+            <p>看左边坐标图，老师瞪眼法的几何真相一下子就透明了：</p>
+            <p style="font-size:0.88rem;">
+              • O 到 A 的直角三角形：竖边 <span class="c6">6</span>，横边 <span class="c4">4</span>，斜边 <strong>√52</strong><br>
+              • O 到 B 的直角三角形：横边 <span class="c6">6</span>，竖边 <span class="c4">4</span>，斜边 <strong>√52</strong>
+            </p>
+            <div class="math-card">
+              两只直角三角形旋转 90° 全等 ⇒ 圆心精准锁定 <span class="co">O(4, −2)</span>
+            </div>
+          `,
+          tip: '🎯 这其实和「垂直平分线斜率 = −1」是同一件事，只是用<strong>弧线互换</strong>省去了求中点和写斜率方程！',
+        },
+      ];
+
+      function updateStory() {
+        const cur = storyContent[storyStep];
+        storyStepBox.innerHTML = `<h3><span class="step-num">${storyStep + 1}</span>${cur.title}</h3>${cur.html}`;
+        storyTip.innerHTML = cur.tip;
+        storyCounter.textContent = `第 ${storyStep + 1} / 5 步`;
+        storyPrev.disabled = storyStep === 0;
+        storyNext.textContent = storyStep === 4 ? '去双圆互动验证 🎯' : '下一步 →';
+        storyStepsNav.forEach((b, i) => {
+          b.classList.toggle('active', i === storyStep);
+          b.classList.toggle('done', i < storyStep);
+        });
+        renderStorySvg(storyStep);
+      }
+
+      storyStepsNav.forEach(b => b.addEventListener('click', () => { storyStep = Number(b.dataset.step); updateStory(); }));
+      storyPrev.addEventListener('click', () => { if (storyStep > 0) { storyStep--; updateStory(); } });
+      storyNext.addEventListener('click', () => {
+        if (storyStep < 4) { storyStep++; updateStory(); }
+        else document.querySelector('.tab-btn[data-tab="lab"]').click();
+      });
+
+      // ================= TAB 2: DUAL-CIRCLE LAB =================
+      const scenarios = {
+        orig: {
+          name: '原题 (斜率 +1)',
+          A: { x: 8, y: 4 }, B: { x: -2, y: -6 }, ox: 4, ans: -2,
+          minK: -8, maxK: 6, step: 0.5,
+          presets: [
+            { label: 'k = −2（正确答案）', k: -2, cls: 'ok-chip' },
+            { label: 'k = 0（装反了!）', k: 0, cls: 'bad-chip' },
+            { label: 'k = 2', k: 2, cls: '' },
+          ],
+          note: '原题中 x 总跨度 = 10，y 总跨度 = 10（斜率 +1），因此 <strong>(4, 6) ⇄ (6, 4)</strong> 完美互换！把 k 拖到 <strong>0</strong> 看看「装反了」两个圆差多远。',
+        },
+        neg: {
+          name: '负斜率 (斜率 −1)',
+          A: { x: 6, y: -1 }, B: { x: -2, y: 7 }, ox: 1, ans: 2,
+          minK: -4, maxK: 9, step: 0.5,
+          presets: [
+            { label: 'k = 2（正确答案）', k: 2, cls: 'ok-chip' },
+            { label: 'k = 4（装反了!）', k: 4, cls: 'bad-chip' },
+            { label: 'k = 0', k: 0, cls: '' },
+          ],
+          note: '负斜率同样满足总跨度 x=8、y=8！O(1) 离 B(−2) 横距更近 (3)，所以纵距必须离 B(7) 更远 (5) → <strong>k = 2</strong>。',
+        },
+        nonspecial: {
+          name: '进阶 (斜率 +1/2)',
+          A: { x: 5, y: 6 }, B: { x: -3, y: 2 }, ox: 2, ans: 2,
+          minK: -3, maxK: 8, step: 0.5,
+          presets: [
+            { label: 'k = 2（差平方正解）', k: 2, cls: 'ok-chip' },
+            { label: 'k = 1（若误互换!）', k: 1, cls: 'bad-chip' },
+            { label: 'k = 5', k: 5, cls: '' },
+          ],
+          note: '⚠️ 这题 x 总跨度=<strong>8</strong>，y 总跨度=<strong>4</strong>（不相等！），直接互换会错！改用升级版 <strong>(c−d)(c+d)=5²−3²=16</strong>，除以 4 得 c−d=4 → c=4, d=0 → <strong>k = 2</strong>（3²+4² = 5²+0² = 25）。',
+        },
+      };
+
+      let curScKey = 'orig';
+      let labK = -2;
+
+      const labSvg = document.getElementById('labSvg');
+      const labKSlider = document.getElementById('labKSlider');
+      const labKVal = document.getElementById('labKVal');
+      const labStatus = document.getElementById('labStatus');
+      const labPresets = document.getElementById('labPresets');
+      const labOAVal = document.getElementById('labOAVal');
+      const labOASub = document.getElementById('labOASub');
+      const labOBVal = document.getElementById('labOBVal');
+      const labOBSub = document.getElementById('labOBSub');
+      const labOACard = document.getElementById('labOACard');
+      const labOBCard = document.getElementById('labOBCard');
+      const labPairTable = document.getElementById('labPairTable');
+      const labInsight = document.getElementById('labInsight');
+      const labTitle = document.getElementById('labTitle');
+
+      function fmtClean(n) {
+        return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
+      }
+
+      function loadScenario(key) {
+        curScKey = key;
+        const sc = scenarios[key];
+        labK = sc.ans;
+        labKSlider.min = sc.minK;
+        labKSlider.max = sc.maxK;
+        labKSlider.step = sc.step;
+        labKSlider.value = labK;
+        document.querySelectorAll('#scenarioBtns .chip').forEach(c => c.classList.toggle('active', c.dataset.sc === key));
+        labPresets.innerHTML = '';
+        sc.presets.forEach(p => {
+          const btn = document.createElement('button');
+          btn.className = `chip ${p.cls}`;
+          btn.textContent = p.label;
+          btn.addEventListener('click', () => {
+            labK = p.k;
+            labKSlider.value = labK;
+            renderLab();
+          });
+          labPresets.appendChild(btn);
+        });
+        renderLab();
+      }
+
+      function renderLab() {
+        const sc = scenarios[curScKey];
+        const { A, B, ox } = sc;
+        const dxA = Math.abs(ox - A.x);
+        const dxB = Math.abs(ox - B.x);
+        const dyA = Math.abs(labK - A.y);
+        const dyB = Math.abs(labK - B.y);
+        const OA2 = dxA * dxA + dyA * dyA;
+        const OB2 = dxB * dxB + dyB * dyB;
+        const match = Math.abs(OA2 - OB2) < 1e-6;
+
+        labTitle.textContent = `${sc.name}：两个圆何时重合？`;
+        labKVal.textContent = `k = ${labK < 0 ? '−' + fmtClean(Math.abs(labK)) : fmtClean(labK)}`;
+
+        labOAVal.textContent = fmtClean(OA2);
+        labOASub.textContent = `${fmtClean(dxA)}² + ${fmtClean(dyA)}² = ${fmtClean(dxA * dxA)} + ${fmtClean(dyA * dyA)}`;
+        labOBVal.textContent = fmtClean(OB2);
+        labOBSub.textContent = `${fmtClean(dxB)}² + ${fmtClean(dyB)}² = ${fmtClean(dxB * dxB)} + ${fmtClean(dyB * dyB)}`;
+
+        labOACard.className = `metric ${match ? 'match' : 'miss'}`;
+        labOBCard.className = `metric ${match ? 'match' : 'miss'}`;
+
+        if (match) {
+          labStatus.className = 'status-pill ok';
+          labStatus.textContent = `● 两圆完美重合！OA = OB = √${fmtClean(OA2)}`;
+          labInsight.className = 'callout green';
+          labInsight.innerHTML = `✅ <strong>抓住了！</strong>此时 OA² = OB² = <strong>${fmtClean(OA2)}</strong>。${sc.note}`;
+        } else {
+          labStatus.className = 'status-pill bad';
+          labStatus.textContent = `● 未重合！差值 |OA² − OB²| = ${fmtClean(Math.abs(OA2 - OB2))}`;
+          labInsight.className = 'callout red';
+          labInsight.innerHTML = `❌ <strong>两个圆分开了</strong>（OA²=${fmtClean(OA2)} ≠ OB²=${fmtClean(OB2)}）。继续拖动 <strong>k</strong>，让蓝圆和紫圆完全叠成一个圆！`;
+        }
+
+        const xSpan = Math.abs(A.x - B.x);
+        const ySpan = Math.abs(A.y - B.y);
+        labPairTable.innerHTML = `
+          A: (${A.x}, ${A.y}) &nbsp;→ 横距 <span class="c4">${fmtClean(dxA)}</span>，竖距 <span class="${Math.abs(dyA - dxB) < 1e-6 ? 'c6' : ''}">${fmtClean(dyA)}</span><br>
+          B: (${B.x}, ${B.y}) &nbsp;→ 横距 <span class="c6">${fmtClean(dxB)}</span>，竖距 <span class="${Math.abs(dyB - dxA) < 1e-6 ? 'c4' : ''}">${fmtClean(dyB)}</span><br>
+          <span style="color:var(--subtle);font-size:0.78rem;">总跨度：|Δx| = ${xSpan}，|Δy| = ${ySpan} ${xSpan === ySpan ? '（相等，可直接互换 ✔）' : '（不等，需用差平方 ⚠️）'}</span>
+        `;
+
+        // Draw SVG coordinate plane
+        clear(labSvg);
+        const scale = 21;
+        const cx = 278, cy = 228;
+        const map = (x, y) => ({ x: cx + x * scale, y: cy - y * scale });
+
+        // Grid
+        for (let gx = -9; gx <= 12; gx++) {
+          const p = map(gx, 0);
+          if (p.x < 20 || p.x > 580) continue;
+          labSvg.appendChild(svgEl('line', { x1: p.x, y1: 16, x2: p.x, y2: 454, stroke: gx === 0 ? '#94a3b8' : '#e2e8f0', 'stroke-width': gx === 0 ? 1.5 : 1 }));
+        }
+        for (let gy = -10; gy <= 10; gy++) {
+          const p = map(0, gy);
+          if (p.y < 16 || p.y > 454) continue;
+          labSvg.appendChild(svgEl('line', { x1: 20, y1: p.y, x2: 580, y2: p.y, stroke: gy === 0 ? '#94a3b8' : '#e2e8f0', 'stroke-width': gy === 0 ? 1.5 : 1 }));
+        }
+
+        const pA = map(A.x, A.y);
+        const pB = map(B.x, B.y);
+        const pO = map(ox, labK);
+
+        // Moving line x = ox
+        labSvg.appendChild(svgEl('line', { x1: pO.x, y1: 16, x2: pO.x, y2: 454, stroke: '#e11d48', 'stroke-width': 1.4, 'stroke-dasharray': '5 5', opacity: 0.5 }));
+
+        // Two circles (blue radius OA, violet radius OB)
+        const rA = Math.sqrt(OA2) * scale;
+        const rB = Math.sqrt(OB2) * scale;
+        if (match) {
+          labSvg.appendChild(svgEl('circle', { cx: pO.x, cy: pO.y, r: rA, fill: 'rgba(22,163,74,0.06)', stroke: '#16a34a', 'stroke-width': 3 }));
+        } else {
+          labSvg.appendChild(svgEl('circle', { cx: pO.x, cy: pO.y, r: rA, fill: 'rgba(37,99,235,0.04)', stroke: '#2563eb', 'stroke-width': 2.2, 'stroke-dasharray': '6 4' }));
+          labSvg.appendChild(svgEl('circle', { cx: pO.x, cy: pO.y, r: rB, fill: 'rgba(124,58,237,0.04)', stroke: '#7c3aed', 'stroke-width': 2.2, 'stroke-dasharray': '6 4' }));
+        }
+
+        // Right angle legs for A and B
+        const cA = map(ox, A.y);
+        const cB = map(ox, B.y);
+        labSvg.appendChild(svgEl('line', { x1: pO.x, y1: pO.y, x2: cA.x, y2: cA.y, stroke: '#2563eb', 'stroke-width': 1.8, 'stroke-dasharray': '3 3', opacity: 0.65 }));
+        labSvg.appendChild(svgEl('line', { x1: cA.x, y1: cA.y, x2: pA.x, y2: pA.y, stroke: '#2563eb', 'stroke-width': 1.8, 'stroke-dasharray': '3 3', opacity: 0.65 }));
+        labSvg.appendChild(svgEl('line', { x1: pO.x, y1: pO.y, x2: pA.x, y2: pA.y, stroke: '#2563eb', 'stroke-width': 2.6 }));
+
+        labSvg.appendChild(svgEl('line', { x1: pO.x, y1: pO.y, x2: cB.x, y2: cB.y, stroke: '#7c3aed', 'stroke-width': 1.8, 'stroke-dasharray': '3 3', opacity: 0.65 }));
+        labSvg.appendChild(svgEl('line', { x1: cB.x, y1: cB.y, x2: pB.x, y2: pB.y, stroke: '#7c3aed', 'stroke-width': 1.8, 'stroke-dasharray': '3 3', opacity: 0.65 }));
+        labSvg.appendChild(svgEl('line', { x1: pO.x, y1: pO.y, x2: pB.x, y2: pB.y, stroke: '#7c3aed', 'stroke-width': 2.6 }));
+
+        // Points
+        labSvg.appendChild(svgEl('circle', { cx: pA.x, cy: pA.y, r: 6.5, fill: '#2563eb', stroke: '#fff', 'stroke-width': 2 }));
+        textEl(labSvg, pA.x + 10, pA.y - 9, `A(${A.x},${A.y})`, { size: 12.5, fill: '#2563eb', anchor: 'start' });
+
+        labSvg.appendChild(svgEl('circle', { cx: pB.x, cy: pB.y, r: 6.5, fill: '#7c3aed', stroke: '#fff', 'stroke-width': 2 }));
+        textEl(labSvg, pB.x - 10, pB.y + 17, `B(${B.x},${B.y})`, { size: 12.5, fill: '#7c3aed', anchor: 'end' });
+
+        labSvg.appendChild(svgEl('circle', { cx: pO.x, cy: pO.y, r: 7.5, fill: match ? '#16a34a' : '#e11d48', stroke: '#fff', 'stroke-width': 2 }));
+        textEl(labSvg, pO.x + 11, pO.y + 5, `O(${ox}, ${fmtClean(labK)})`, { size: 13, fill: match ? '#15803d' : '#e11d48', anchor: 'start' });
+      }
+
+      document.querySelectorAll('#scenarioBtns .chip').forEach(c => {
+        c.addEventListener('click', () => loadScenario(c.dataset.sc));
+      });
+      labKSlider.addEventListener('input', e => { labK = parseFloat(e.target.value); renderLab(); });
+
+      // ================= TAB 4: 4 PRACTICE DRILLS =================
+      const drills = [
+        {
+          id: 'd1', level: '热身 · 对称题', lcol: '#dcfce7', ltcol: '#15803d',
+          title: '外心 O(3, k) 到 A(7, 5)、B(−1, −3) 等距，求 k',
+          table: ['x₁ =  7', 'y₁ =  5', 'x₂ = −1', 'y₂ = −3', 'x₃ =  3', 'y₃ =  ?'],
+          ans: 1,
+          sol: 'x 跨度：O(3) 到 A(7) 是 <strong>4</strong>，到 B(−1) 是 <strong>4</strong>（刚好在中点！）。y 总长 5−(−3)=8，直接取中点 <strong>k = 1</strong>。<br>验算：4²+4² = 32 = 4²+4² ✔',
+        },
+        {
+          id: 'd2', level: '经典 · 正斜率互换', lcol: '#fef3c7', ltcol: '#b45309',
+          title: '外心 O(2, k) 到 A(5, 6)、B(−2, −1) 等距，求 k',
+          table: ['x₁ =  5', 'y₁ =  6', 'x₂ = −2', 'y₂ = −1', 'x₃ =  2', 'y₃ =  ?'],
+          ans: 2,
+          sol: '横距：O(2) 离 A(5) 近 <strong>3</strong>，离 B(−2) 远 <strong>4</strong>；总长 x=7、y=7 相等！<br>横谁近竖谁远 → 离 A(6) 远 <strong>4</strong>，离 B(−1) 近 <strong>3</strong> → <strong>k = 2</strong>。<br>验算：3²+4² = 25 = 4²+3² ✔',
+        },
+        {
+          id: 'd3', level: '易错 · 负斜率方向', lcol: '#fee2e2', ltcol: '#b91c1c',
+          title: '外心 O(1, k) 到 A(6, −1)、B(−2, 7) 等距，求 k',
+          table: ['x₁ =  6', 'y₁ = −1', 'x₂ = −2', 'y₂ =  7', 'x₃ =  1', 'y₃ =  ?'],
+          ans: 2,
+          sol: '横距：O(1) 离 A(6) 远 <strong>5</strong>，离 B(−2) 近 <strong>3</strong>；总长 x=8、y=8 相等！<br>横谁近竖谁远 → 离 A(−1) 近 <strong>3</strong>，离 B(7) 远 <strong>5</strong> → <strong>k = 2</strong>。<br>验算：5²+3² = 34 = 3²+5² ✔',
+        },
+        {
+          id: 'd4', level: '进阶 · 不能硬互换!', lcol: '#dbeafe', ltcol: '#1d4ed8',
+          title: '外心 O(2, k) 到 A(5, 6)、B(−3, 2) 等距，求 k',
+          table: ['x₁ =  5', 'y₁ =  6', 'x₂ = −3', 'y₂ =  2', 'x₃ =  2', 'y₃ =  ?'],
+          ans: 2,
+          sol: '⚠️ 总长 x=<strong>8</strong>，y=<strong>4</strong>（不相等，别硬互换！）。<br>用差平方升级版：a=3, b=5 ⇒ b²−a² = <strong>16</strong>；c+d = 4 ⇒ c−d = 16÷4 = <strong>4</strong> ⇒ c=4, d=0 → <strong>k = 2</strong>。<br>验算：3²+4² = 25 = 5²+0² ✔',
+        },
+      ];
+
+      const drillGrid = document.getElementById('drillGrid');
+      drills.forEach((d, idx) => {
+        const card = document.createElement('div');
+        card.className = 'drill-card';
+        card.innerHTML = `
+          <span class="rule-num" style="background:${d.lcol};color:${d.ltcol};">第 ${idx + 1} 题 · ${d.level}</span>
+          <h3 style="font-size:0.98rem;">${d.title}</h3>
+          <div class="mini-table">
+            <span>${d.table[0]}</span><span>${d.table[1]}</span>
+            <span>${d.table[2]}</span><span>${d.table[3]}</span>
+            <span>${d.table[4]}</span><span>${d.table[5]}</span>
+          </div>
+          <div class="drill-input-row">
+            <span style="font-weight:700;">k =</span>
+            <input type="number" step="0.5" placeholder="输入答案" id="in-${d.id}" />
+            <button class="btn btn-emerald" data-check="${d.id}">检查</button>
+            <button class="btn" data-sol="${d.id}">看瞪眼拆解</button>
+            <span id="fb-${d.id}" style="font-size:0.84rem;font-weight:700;"></span>
+          </div>
+          <div class="sol-panel" id="sol-${d.id}">${d.sol}</div>
+        `;
+        drillGrid.appendChild(card);
+
+        const inp = card.querySelector(`#in-${d.id}`);
+        const fb = card.querySelector(`#fb-${d.id}`);
+        const sol = card.querySelector(`#sol-${d.id}`);
+
+        card.querySelector(`[data-check="${d.id}"]`).addEventListener('click', () => {
+          const val = parseFloat(inp.value);
+          if (Number.isNaN(val)) {
+            fb.textContent = '请先填一个数';
+            fb.style.color = '#64748b';
+            return;
+          }
+          if (Math.abs(val - d.ans) < 1e-6) {
+            fb.textContent = '✔ 秒杀成功！';
+            fb.style.color = '#15803d';
+            sol.classList.add('show');
+          } else {
+            fb.textContent = '✘ 再瞪一眼：是不是装反了？';
+            fb.style.color = '#b91c1c';
+          }
+        });
+
+        card.querySelector(`[data-sol="${d.id}"]`).addEventListener('click', () => {
+          sol.classList.toggle('show');
+        });
+      });
+
+      // Init
+      updateStory();
+      loadScenario('orig');
+    })();
+  </script>
+</body>
+</html>
