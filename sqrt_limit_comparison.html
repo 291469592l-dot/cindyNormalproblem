@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三分之二的两种灵魂 — 大学生微积分 vs 高中生几何直觉</title>
+<style>
+  :root {
+    --bg: #FAF7F0;
+    --bg-alt: #F3EEE2;
+    --surface: #FFFFFF;
+    --ink: #171A21;
+    --ink-soft: #4B5563;
+    --ink-muted: #7C8492;
+    --border: #E5DEC9;
+    --border-strong: #D1C7AE;
+
+    --uni: #1D4ED8;
+    --uni-bright: #2563EB;
+    --uni-soft: #EEF4FF;
+    --uni-border: #BFDBFE;
+
+    --hs: #C2410C;
+    --hs-bright: #EA580C;
+    --hs-soft: #FFF4EC;
+    --hs-border: #FED7AA;
+
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --sage: #0F766E;
+    --sage-soft: #CCFBF1;
+
+    --shadow-sm: 0 2px 10px rgba(23, 26, 33, 0.05);
+    --shadow-md: 0 12px 32px rgba(23, 26, 33, 0.08);
+    --shadow-lg: 0 24px 60px rgba(23, 26, 33, 0.11);
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+
+    --font-serif: "Noto Serif SC", "Songti SC", "STSong", "Georgia", serif;
+    --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+    --font-math: "Cambria Math", "Latin Modern Math", "Times New Roman", "Georgia", serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle paper grid background for hero */
+  .hero {
+    position: relative;
+    padding: 84px 24px 72px;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(194, 65, 12, 0.08), transparent 44%),
+      radial-gradient(circle at 82% 24%, rgba(29, 78, 216, 0.08), transparent 46%),
+      linear-gradient(to right, rgba(23, 26, 33, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 26, 33, 0.035) 1px, transparent 1px),
+      var(--bg);
+    background-size: auto, auto, 32px 32px, 32px 32px, auto;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .hero-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border-strong);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+  }
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--uni), var(--hs));
+  }
+
+  h1.hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  .txt-uni { color: var(--uni); }
+  .txt-hs { color: var(--hs); }
+  .txt-sage { color: var(--sage); }
+
+  .hero-sub {
+    font-size: clamp(16px, 2vw, 19px);
+    color: var(--ink-soft);
+    max-width: 680px;
+    margin: 0 auto 34px;
+  }
+
+  /* Mathematical typesetting helpers */
+  .math-card {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 24px 40px;
+    box-shadow: var(--shadow-md);
+    margin: 0 auto 36px;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .math-expr {
+    font-family: var(--font-math);
+    font-size: clamp(20px, 3vw, 30px);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+  }
+
+  .lim-block {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.05;
+    margin-right: 4px;
+  }
+  .lim-block .lim-main {
+    font-size: 0.95em;
+    font-style: normal;
+  }
+  .lim-block .lim-sub {
+    font-size: 0.56em;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    padding: 0 4px;
+  }
+  .frac .num {
+    border-bottom: 1.8px solid currentColor;
+    padding: 0 8px 4px;
+    line-height: 1.2;
+  }
+  .frac .den {
+    padding: 4px 8px 0;
+    line-height: 1.2;
+  }
+
+  .frac-sm {
+    font-size: 0.88em;
+  }
+  .frac-sm .num {
+    border-bottom-width: 1.4px;
+    padding: 0 4px 2px;
+  }
+  .frac-sm .den {
+    padding: 2px 4px 0;
+  }
+
+  .sqrt {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .sqrt-rad {
+    font-size: 1.02em;
+    margin-right: 1px;
+  }
+  .sqrt-body {
+    border-top: 1.5px solid currentColor;
+    padding: 0 2px;
+    line-height: 1.05;
+  }
+
+  .math-eq-result {
+    color: var(--sage);
+    font-weight: 700;
+    font-size: clamp(24px, 3.2vw, 34px);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-voices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 820px;
+    margin: 0 auto 32px;
+    text-align: left;
+  }
+
+  .voice-bubble {
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+  }
+
+  .voice-bubble.uni { border-left: 4px solid var(--uni); }
+  .voice-bubble.hs { border-left: 4px solid var(--hs); }
+
+  .voice-tag {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .voice-bubble p {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+
+  .btn-hs {
+    background: var(--hs);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(194, 65, 12, 0.25);
+  }
+  .btn-hs:hover { background: #a83709; }
+
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-ghost:hover { border-color: var(--uni); color: var(--uni); }
+
+  /* Sticky mini nav */
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(250, 247, 240, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .sticky-nav-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    overflow-x: auto;
+  }
+  .nav-brand {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    transition: all 0.15s ease;
+  }
+  .nav-links a:hover {
+    background: rgba(23, 26, 33, 0.06);
+    color: var(--ink);
+  }
+
+  /* Sections */
+  section {
+    padding: 76px 0;
+    position: relative;
+  }
+  section.alt {
+    background: var(--bg-alt);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-head {
+    max-width: 720px;
+    margin-bottom: 40px;
+  }
+  .section-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 3.6vw, 38px);
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+  .section-desc {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+  }
+
+  /* Cards */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Section 1: Three-Shift Interactive Theater */
+  .theater-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .theater-tab {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .theater-tab:hover {
+    border-color: var(--hs-border);
+    transform: translateY(-1px);
+  }
+  .theater-tab.active {
+    background: var(--hs-soft);
+    border-color: var(--hs);
+    box-shadow: 0 8px 20px rgba(194, 65, 12, 0.12);
+  }
+  .theater-tab-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--hs);
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .theater-tab-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .theater-tab-sub {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .theater-stage {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  .canvas-frame {
+    position: relative;
+    background: #FFFEFC;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    min-height: 410px;
+    display: flex;
+    flex-direction: column;
+  }
+  .canvas-frame canvas {
+    width: 100%;
+    height: 390px;
+    display: block;
+    cursor: grab;
+  }
+  .canvas-frame canvas:active {
+    cursor: grabbing;
+  }
+  .canvas-hint {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    pointer-events: none;
+  }
+
+  .theater-sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .theater-copy h3 {
+    font-family: var(--font-serif);
+    font-size: 23px;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .theater-copy p {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .quote-pill {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--hs-soft);
+    border-left: 3px solid var(--hs);
+    font-size: 13.5px;
+    color: #7C2D12;
+    font-style: italic;
+  }
+  .formula-callout {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px dashed var(--border-strong);
+    font-family: var(--font-math);
+    font-size: 18px;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .control-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .control-row:last-child { margin-bottom: 0; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--hs);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: transform 0.12s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"].uni-range::-webkit-slider-thumb { background: var(--uni); }
+  input[type="range"].sage-range::-webkit-slider-thumb { background: var(--sage); }
+
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--hs-border);
+    background: var(--hs-soft);
+    color: var(--hs);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .play-btn:hover { background: var(--hs); color: #fff; }
+  .play-btn.uni {
+    border-color: var(--uni-border);
+    background: var(--uni-soft);
+    color: var(--uni);
+  }
+  .play-btn.uni:hover { background: var(--uni); color: #fff; }
+
+  /* Toggle pills */
+  .toggle-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .chip-toggle {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip-toggle.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  /* Section 2: Side-by-side comparison */
+  .compare-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .mode-switch {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mode-btn.active {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .step-legend {
+    display: flex;
+    gap: 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+
+  .parallel-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .parallel-row {
+    display: grid;
+    grid-template-columns: 1fr 64px 1fr;
+    gap: 12px;
+    align-items: stretch;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .parallel-row.dimmed {
+    opacity: 0.28;
+    transform: scale(0.985);
+  }
+
+  .step-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .step-card:hover { box-shadow: var(--shadow-md); }
+  .step-card.uni {
+    border-top: 4px solid var(--uni);
+    background: linear-gradient(180deg, rgba(238, 244, 255, 0.55) 0%, #fff 40%);
+  }
+  .step-card.hs {
+    border-top: 4px solid var(--hs);
+    background: linear-gradient(180deg, rgba(255, 244, 236, 0.6) 0%, #fff 40%);
+  }
+
+  .step-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .step-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+  }
+  .step-badge.uni { background: var(--uni-soft); color: var(--uni); }
+  .step-badge.hs { background: var(--hs-soft); color: var(--hs); }
+
+  .step-card h4 {
+    font-size: 16.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .step-card p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  .step-math {
+    font-family: var(--font-math);
+    font-size: 17px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .step-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .step-center::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    bottom: -12px;
+    width: 2px;
+    background: var(--border-strong);
+    z-index: 0;
+  }
+  .parallel-row:first-child .step-center::before { top: 50%; }
+  .parallel-row:last-child .step-center::before { bottom: 50%; }
+
+  .step-circle {
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .step-stage-label {
+    position: relative;
+    z-index: 1;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--bg-alt);
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-top: 6px;
+    white-space: nowrap;
+  }
+
+  .walkthrough-controls {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .walkthrough-controls.visible { display: flex; }
+
+  /* Section 3: Riemann convergence lab */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .lab-canvas-wrap canvas {
+    width: 100%;
+    height: 360px;
+    display: block;
+    background: #FFFEFC;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .metric-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .metric-label {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .metric-val.sage { color: var(--sage); }
+  .metric-val.hs { color: var(--hs); }
+  .metric-val.uni { color: var(--uni); }
+
+  .error-meter {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .error-bar-bg {
+    height: 10px;
+    border-radius: 999px;
+    background: #E5E7EB;
+    overflow: hidden;
+    position: relative;
+    margin: 8px 0 6px;
+  }
+  .error-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--amber), var(--hs));
+    transition: width 0.15s ease;
+  }
+  .error-bar-bound {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--ink);
+  }
+
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .preset-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover, .preset-btn.active {
+    background: var(--uni);
+    border-color: var(--uni);
+    color: #fff;
+  }
+
+  /* Section 4: College weapons + k-th root generalization */
+  .dual-bottom {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .method-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .method-tab {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--uni-border);
+    background: var(--uni-soft);
+    color: var(--uni);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .method-tab.active {
+    background: var(--uni);
+    color: #fff;
+    border-color: var(--uni);
+  }
+  .method-pane { display: none; }
+  .method-pane.active { display: block; animation: fadeUp 0.25s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .proof-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-top: 12px;
+    font-family: var(--font-math);
+    font-size: 17px;
+    line-height: 1.9;
+  }
+  .proof-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .proof-step:last-child { margin-bottom: 0; }
+  .proof-label {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--uni);
+    background: var(--uni-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .gen-visual {
+    margin: 14px 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+  .gen-ratio-bar {
+    display: flex;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    margin: 12px 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .gen-part-hs {
+    background: linear-gradient(135deg, #EA580C, #C2410C);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.3s ease;
+    white-space: nowrap;
+  }
+  .gen-part-uni {
+    background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.3s ease;
+    white-space: nowrap;
+  }
+
+  /* Section 5: Radar & Dimension Comparison */
+  .radar-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .radar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .radar-wrap svg {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+  }
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .comp-table th, .comp-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .comp-table th {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+    background: var(--bg);
+  }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-dim {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* Epilogue */
+  .epilogue {
+    background:
+      radial-gradient(circle at 15% 50%, rgba(234, 88, 12, 0.16), transparent 45%),
+      radial-gradient(circle at 85% 50%, rgba(59, 130, 246, 0.18), transparent 45%),
+      #141821;
+    color: #F3F4F6;
+    padding: 80px 24px;
+    text-align: center;
+  }
+  .epilogue-inner {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .epilogue h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 3.8vw, 40px);
+    line-height: 1.3;
+    margin-bottom: 18px;
+  }
+  .epilogue p {
+    font-size: 16px;
+    color: #CBD5E1;
+    margin-bottom: 14px;
+    line-height: 1.85;
+  }
+  .epilogue-note {
+    margin-top: 28px;
+    font-size: 12.5px;
+    color: #94A3B8;
+  }
+
+  /* Responsive */
+  @media (max-width: 920px) {
+    .hero-voices,
+    .theater-stage,
+    .lab-grid,
+    .dual-bottom,
+    .radar-layout {
+      grid-template-columns: 1fr;
+    }
+    .theater-tabs {
+      grid-template-columns: 1fr;
+    }
+    .parallel-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .step-center {
+      flex-direction: row;
+      gap: 10px;
+      padding: 4px 0;
+    }
+    .step-center::before { display: none; }
+    .step-stage-label { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">
+      <span class="eyebrow-dot"></span>
+      <span>一道爆火的极限题 · 两种截然不同的抵达方式</span>
+    </div>
+
+    <h1 class="hero-title">
+      同样是 <span class="txt-sage">2/3</span>，<br>
+      一条是<span class="txt-uni">高速公路</span>，一条是<span class="txt-hs">徒手翻山</span>
+    </h1>
+
+    <p class="hero-sub">
+      大学生一眼认出黎曼和，五秒钟用微积分写下答案；
+      一位没学过积分的高三学生，却靠三次惊人的几何视角翻转，在三维空间里用正四棱锥「砌」出了同一个数字。
+    </p>
+
+    <div class="math-card" aria-label="极限题目">
+      <div class="math-expr">
+        <span class="lim-block">
+          <span class="lim-main">lim</span>
+          <span class="lim-sub">n → ∞</span>
+        </span>
+        <span class="frac">
+          <span class="num">
+            1 + <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">2</span></span>
+            + <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">3</span></span>
+            + … + <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">n</span></span>
+          </span>
+          <span class="den">
+            n<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">n</span></span>
+          </span>
+        </span>
+      </div>
+      <span class="math-eq-result">= <span class="frac frac-sm"><span class="num">2</span><span class="den">3</span></span></span>
+    </div>
+
+    <div class="hero-voices">
+      <div class="voice-bubble uni">
+        <div class="voice-tag txt-uni">● 大学生 · 符号与定理</div>
+        <p>“这题秒了！提个 1/n 出来凑定积分定义，∫₀¹ √x dx = [⅔x^(3/2)]₀¹ = 2/3。”</p>
+      </div>
+      <div class="voice-bubble hs">
+        <div class="voice-tag txt-hs">● 高三学生 · 纯粹几何直觉</div>
+        <p>“我没学过积分……把 y=√x 翻成 y=x²，再想成正四棱锥切片累加，1 减 1/3 就是 2/3！”</p>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#theater" class="btn btn-hs">亲手体验「三次视角翻转」 ↓</a>
+      <a href="#parallel" class="btn btn-ghost">并排对照两种思维</a>
+    </div>
+  </div>
+</header>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav" aria-label="页面导航">
+  <div class="sticky-nav-inner">
+    <span class="nav-brand">⅔ 的两种灵魂</span>
+    <div class="nav-links">
+      <a href="#theater">三次视角翻转</a>
+      <a href="#parallel">并排对照</a>
+      <a href="#lab">黎曼和实验室</a>
+      <a href="#weapons">武器库与推广</a>
+      <a href="#radar">思维维度对比</a>
+    </div>
+  </div>
+</nav>
+
+<!-- SECTION 1: THREE-SHIFT INTERACTIVE THEATER -->
+<section id="theater">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">01 · High School Intuition Theater</span>
+      <h2 class="section-title">高中生的「三次视角翻转」交互剧场</h2>
+      <p class="section-desc">
+        别只用眼睛看文字——点击下面三个阶段，亲手拖动滑块，看一条离散的数列如何变成曲线、沿对角线翻身成抛物线，最后从二维纸面「站」起来，化作一座正四棱锥。
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="theater-tabs" role="tablist">
+        <button class="theater-tab active" data-stage="0" role="tab" aria-selected="true">
+          <div class="theater-tab-num">SHIFT 01</div>
+          <div class="theater-tab-title">数列 → 矩形与曲线</div>
+          <div class="theater-tab-sub">为什么不是 1，也不是 1/2？</div>
+        </button>
+        <button class="theater-tab" data-stage="1" role="tab" aria-selected="false">
+          <div class="theater-tab-num">SHIFT 02</div>
+          <div class="theater-tab-title">沿 y = x 翻转视角</div>
+          <div class="theater-tab-sub">把 y = √x 变成熟悉的 y = x²</div>
+        </button>
+        <button class="theater-tab" data-stage="2" role="tab" aria-selected="false">
+          <div class="theater-tab-num">SHIFT 03</div>
+          <div class="theater-tab-title">升维折叠 → 正四棱锥</div>
+          <div class="theater-tab-sub">线段 x² = 正方形面积的切片累加</div>
+        </button>
+      </div>
+
+      <div class="theater-stage">
+        <div class="canvas-frame">
+          <canvas id="theaterCanvas" width="720" height="440"></canvas>
+          <span class="canvas-hint" id="canvasHint">拖动右侧滑块观察几何变形</span>
+        </div>
+
+        <div class="theater-sidebar">
+          <div class="theater-copy" id="theaterCopy">
+            <!-- Dynamically updated by JS -->
+          </div>
+
+          <div class="control-box">
+            <div class="control-row">
+              <span id="morphLabel">变形进度：0%</span>
+              <button class="play-btn" id="theaterPlayBtn">▶ 自动演示</button>
+            </div>
+            <input type="range" id="morphSlider" min="0" max="100" value="100">
+            <div class="toggle-group" id="theaterExtras"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: PARALLEL STORYBOARD -->
+<section id="parallel" class="alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">02 · Parallel Thinking Timeline</span>
+      <h2 class="section-title">两种大脑的「平行时空」对照</h2>
+      <p class="section-desc">
+        同一道题摆在面前，受过微积分训练的大脑与未受训练的几何直觉，每一步分别在思考什么？你可以切换「焦点漫游」模式，逐幕推进比较。
+      </p>
+    </div>
+
+    <div class="compare-toolbar">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeAllBtn">全部并排展开</button>
+        <button class="mode-btn" id="modeStepBtn">焦点逐幕漫游</button>
+      </div>
+      <div class="step-legend">
+        <span><i class="legend-dot" style="background:var(--uni)"></i>大学生 · 微积分路径</span>
+        <span><i class="legend-dot" style="background:var(--hs)"></i>高中生 · 几何直觉路径</span>
+      </div>
+    </div>
+
+    <div class="parallel-grid" id="parallelGrid">
+      <!-- Step 1 -->
+      <div class="parallel-row" data-step="0">
+        <div class="step-card uni">
+          <div class="step-card-header">
+            <span class="step-badge uni">大学生 · 第 1 步</span>
+            <span style="font-size:12px;color:var(--ink-muted)">模式识别</span>
+          </div>
+          <h4>识别为「黎曼和」标准模板</h4>
+          <p>看到分母是 <i>n</i>√<i>n</i>、分子是一串 √<i>k</i> 相加，立刻条件反射地从分母拆分出 1/<i>n</i> 和 1/√<i>n</i>，把它规整成标准形式。</p>
+          <div class="step-math">
+            <span class="frac frac-sm"><span class="num">1</span><span class="den">n</span></span>
+            <span>∑</span>
+            <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body"><span class="frac frac-sm"><span class="num">k</span><span class="den">n</span></span></span></span>
+            <span>→ 凑出 f(x) = √x</span>
+          </div>
+        </div>
+
+        <div class="step-center">
+          <div class="step-circle">01</div>
+          <div class="step-stage-label">破题试探</div>
+        </div>
+
+        <div class="step-card hs">
+          <div class="step-card-header">
+            <span class="step-badge hs">高中生 · 第 1 步</span>
+            <span style="font-size:12px;color:var(--ink-muted)">直觉试错</span>
+          </div>
+          <h4>从「全换成 √n 得 1」出发找误差</h4>
+          <p>没有公式可套，先用极端替换试水，发现 1 太大、三角形 1/2 太小。把每一项看成小长条排成阶梯，发现它更贴近 <i>y</i> = √<i>x</i> 下方的曲边图形。</p>
+          <div class="step-math">
+            <span class="frac frac-sm"><span class="num">1</span><span class="den">2</span></span>
+            <span>&lt; 目标面积比 &lt; 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="parallel-row" data-step="1">
+        <div class="step-card uni">
+          <div class="step-card-header">
+            <span class="step-badge uni">大学生 · 第 2 步</span>
+            <span style="font-size:12px;color:var(--ink-muted)">符号转化</span>
+          </div>
+          <h4>直接写成 [0, 1] 上的定积分</h4>
+          <p>把离散索引 <i>k</i>/<i>n</i> 换成连续变量 <i>x</i>，把求和号 ∑ 换成积分号 ∫，把步长 1/<i>n</i> 换成微元 d<i>x</i>，问题一秒进入舒适区。</p>
+          <div class="step-math">
+            <span>∫<sub>0</sub><sup>1</sup></span>
+            <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">x</span></span>
+            <span>dx = ∫<sub>0</sub><sup>1</sup> x<sup>1/2</sup> dx</span>
+          </div>
+        </div>
+
+        <div class="step-center">
+          <div class="step-circle">02</div>
+          <div class="step-stage-label">转化难题</div>
+        </div>
+
+        <div class="step-card hs">
+          <div class="step-card-header">
+            <span class="step-badge hs">高中生 · 第 2 步</span>
+            <span style="font-size:12px;color:var(--ink-muted)">视角翻转</span>
+          </div>
+          <h4>不会算 √x？那就反过来算 x²！</h4>
+          <p>发现 <i>y</i> = √<i>x</i> 的反函数就是初中熟得不能再熟的 <i>y</i> = <i>x</i>²。两者在面积为 <i>n</i>√<i>n</i> 的大矩形里严丝合缝地互补，求红不如求蓝。</p>
+          <div class="step-math">
+            <span class="txt-hs">S</span>
+            <span>= n√n −</span>
+            <span class="txt-uni">T</span>
+            <span style="font-size:13px;color:var(--ink-muted)">（T 在 y = x² 下）</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="parallel-row" data-step="2">
+        <div class="step-card uni">
+          <div class="step-card-header">
+            <span class="step-badge uni">大学生 · 第 3 步</span>
+            <span style="font-size:12px;color:var(--ink-muted)">牛顿-莱布尼茨</span>
+          </div>
+          <h4>套用幂函数求导的逆运算</h4>
+          <p>指数加一再除以新指数：1/2 变成 3/2，系数变成 2/3。代入上下限 1 和 0，几乎不需要大脑消耗任何空间想象力。</p>
+          <div class="step-math">
+            <span>[</span>
+            <span class="frac frac-sm"><span class="num">2</span><span class="den">3</span></span>
+            <span>x<sup>3/2</sup> ]<sub>0</sub><sup>1</sup> =</span>
+            <span class="txt-sage" style="font-weight:700">2/3</span>
+          </div>
+        </div>
+
+        <div class="step-center">
+          <div class="step-circle">03</div>
+          <div class="step-stage-label">关键跃迁</div>
+        </div>
+
+        <div class="step-card hs">
+          <div class="step-card-header">
+            <span class="step-badge hs">高中生 · 第 3 步</span>
+            <span style="font-size:12px;color:var(--ink-muted)">升维打击</span>
+          </div>
+          <h4>把 x² 翻译成正方形切片，搭出四棱锥</h4>
+          <p><i>y</i> = <i>x</i>² 恰巧是边长为 <i>x</i> 的正方形面积！把无数张由小到大的正方形顺着 <i>x</i> 轴叠到 √<i>n</i>，正是<b>底边与高都为 √<i>n</i> 的正四棱锥</b>（暗合祖暅原理）。</p>
+          <div class="step-math">
+            <span>V =</span>
+            <span class="frac frac-sm"><span class="num">1</span><span class="den">3</span></span>
+            <span>· (√n)<sup>2</sup> · √n =</span>
+            <span class="frac frac-sm"><span class="num">n√n</span><span class="den">3</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="parallel-row" data-step="3">
+        <div class="step-card uni">
+          <div class="step-card-header">
+            <span class="step-badge uni">大学生 · 第 4 步</span>
+            <span style="font-size:12px;color:var(--ink-muted)">严格性保证</span>
+          </div>
+          <h4>由可积性定理自动封口</h4>
+          <p>因为 √<i>x</i> 在 [0, 1] 上连续，所以黎曼和必定严格收敛于定积分，误差在定义内部已经被 <i>ε-δ</i> 语言一笔消化。</p>
+          <div class="step-math">
+            <span>连续函数可积 ⇒</span>
+            <span class="txt-sage" style="font-weight:700">严格 = 2/3</span>
+          </div>
+        </div>
+
+        <div class="step-center">
+          <div class="step-circle">04</div>
+          <div class="step-stage-label">收尾封口</div>
+        </div>
+
+        <div class="step-card hs">
+          <div class="step-card-header">
+            <span class="step-badge hs">高中生 · 第 4 步</span>
+            <span style="font-size:12px;color:var(--ink-muted)">补丁完备</span>
+          </div>
+          <h4>1 − 1/3 = 2/3，并补上「台阶误差」</h4>
+          <p>比例算出来是 2/3。唯一需要补的严谨补丁：所有多出的金色锯齿面积之和不超过最右高差 √<i>n</i> × 1，除以分母 <i>n</i>√<i>n</i> 后小于 1/<i>n</i> → 0！</p>
+          <div class="step-math">
+            <span>0 &lt; 误差 &lt;</span>
+            <span class="frac frac-sm"><span class="num">√n</span><span class="den">n√n</span></span>
+            <span>=</span>
+            <span class="frac frac-sm"><span class="num">1</span><span class="den">n</span></span>
+            <span>→ 0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="walkthrough-controls" id="walkthroughControls">
+      <button class="btn btn-ghost" id="prevStepBtn">← 上一幕</button>
+      <span id="walkthroughStatus" style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--ink-soft)">第 1 / 4 幕</span>
+      <button class="btn btn-hs" id="nextStepBtn">下一幕 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: LIVE RIEMANN CONVERGENCE LAB -->
+<section id="lab">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">03 · Interactive Convergence Lab</span>
+      <h2 class="section-title">亲手把 n 拉到无穷大：锯齿是怎么消失的？</h2>
+      <p class="section-desc">
+        高中生说“更像是 <i>y</i> = √<i>x</i> 下方的面积”。拖动滑块增大 <i>n</i>，你会亲眼看见那些金黄色的锯齿误差被压缩成一条看不见的线，同时理解为什么比例严格收敛到 0.6667…。
+      </p>
+    </div>
+
+    <div class="panel lab-grid">
+      <div class="lab-canvas-wrap">
+        <canvas id="riemannCanvas" width="680" height="390"></canvas>
+        <div class="toggle-group" style="margin-top:12px;">
+          <button class="chip-toggle" id="toggleAllSqrt">显示「全换成 √n (=1)」浪费区</button>
+          <button class="chip-toggle" id="toggleTriangle">显示三角形参考线 (1/2)</button>
+          <button class="chip-toggle active" id="toggleErrors">高亮金色锯齿误差</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">当前项数 n</div>
+            <div class="metric-val" id="mN">5</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">矩形面积比值</div>
+            <div class="metric-val hs" id="mRatio">0.74974</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">与真值 2/3 的差</div>
+            <div class="metric-val sage" id="mErr">0.08307</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">理论误差上界 1/n</div>
+            <div class="metric-val uni" id="mBound">0.20000</div>
+          </div>
+        </div>
+
+        <div class="error-meter">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink-soft)">
+            <span>锯齿误差占比（相对 0.35 满格）</span>
+            <span id="mSumText" style="font-family:var(--font-mono)">∑√k = 8.38</span>
+          </div>
+          <div class="error-bar-bg">
+            <div class="error-bar-fill" id="errBarFill" style="width:24%"></div>
+            <div class="error-bar-bound" id="errBarBound" style="left:57%" title="理论误差上界 1/n"></div>
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-muted)">
+            黑线标记理论误差上界 1/<i>n</i>：无论 <i>n</i> 多大，金色误差块拼起来的总面积都不会超过最右侧一格的高度差 √<i>n</i>。
+          </div>
+        </div>
+
+        <div class="control-box">
+          <div class="control-row">
+            <span>调整矩形数量 n</span>
+            <button class="play-btn uni" id="riemannPlayBtn">▶ 动画逼近</button>
+          </div>
+          <input type="range" class="uni-range" id="nSlider" min="1" max="120" value="5">
+          <div class="preset-row">
+            <button class="preset-btn active" data-n="5">n=5 (视频)</button>
+            <button class="preset-btn" data-n="12">n=12</button>
+            <button class="preset-btn" data-n="30">n=30</button>
+            <button class="preset-btn" data-n="60">n=60</button>
+            <button class="preset-btn" data-n="120">n=120</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: COLLEGE WEAPONS + K-TH ROOT GENERALIZATION -->
+<section id="weapons" class="alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">04 · Arsenal & Higher Dimensions</span>
+      <h2 class="section-title">大学生的三把「标准武器」与高维推广彩蛋</h2>
+      <p class="section-desc">
+        学过高等数学后，这道题有不止一种降维打击的解法；但更迷人的是——当我们把平方根换成 <i>k</i> 次方根，高中生的几何直觉居然能一路通向 <i>k</i>+1 维超棱锥！
+      </p>
+    </div>
+
+    <div class="dual-bottom">
+      <!-- Left: College 3 methods -->
+      <div class="panel">
+        <h3 style="font-family:var(--font-serif);font-size:21px;margin-bottom:14px;">
+          <span class="txt-uni">大学生武器库</span>：三条同样严谨的快车道
+        </h3>
+        <div class="method-tabs">
+          <button class="method-tab active" data-method="riemann">A. 黎曼和凑积分</button>
+          <button class="method-tab" data-method="stolz">B. Stolz–Cesàro 定理</button>
+          <button class="method-tab" data-method="squeeze">C. 积分放缩夹逼</button>
+        </div>
+
+        <div class="method-pane active" id="pane-riemann">
+          <p style="font-size:14px;color:var(--ink-soft);">最主流、考场 5 秒秒杀的思路：把原式写成等分 [0, 1] 的右端点黎曼和，直接转化为定积分。</p>
+          <div class="proof-box">
+            <div class="proof-step">
+              <span class="proof-label">拆分</span>
+              <span>原式 = <span class="frac frac-sm"><span class="num">1</span><span class="den">n</span></span> ∑<sub>k=1</sub><sup>n</sup> <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body"><span class="frac frac-sm"><span class="num">k</span><span class="den">n</span></span></span></span></span>
+            </div>
+            <div class="proof-step">
+              <span class="proof-label">化积分</span>
+              <span>= ∫<sub>0</sub><sup>1</sup> √x dx = ∫<sub>0</sub><sup>1</sup> x<sup>1/2</sup> dx</span>
+            </div>
+            <div class="proof-step">
+              <span class="proof-label">求值</span>
+              <span>= [ <span class="frac frac-sm"><span class="num">2</span><span class="den">3</span></span> x<sup>3/2</sup> ]<sub>0</sub><sup>1</sup> = <strong class="txt-sage">2/3</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="method-pane" id="pane-stolz">
+          <p style="font-size:14px;color:var(--ink-soft);">数列版的「洛必达法则」：分母 <i>b<sub>n</sub></i> = <i>n</i><sup>3/2</sup> 严格递增趋于无穷，直接对分子分母作差分。</p>
+          <div class="proof-box">
+            <div class="proof-step">
+              <span class="proof-label">差分</span>
+              <span><span class="frac frac-sm"><span class="num">a<sub>n</sub> − a<sub>n−1</sub></span><span class="den">b<sub>n</sub> − b<sub>n−1</sub></span></span> = <span class="frac frac-sm"><span class="num">√n</span><span class="den">n<sup>3/2</sup> − (n−1)<sup>3/2</sup></span></span></span>
+            </div>
+            <div class="proof-step">
+              <span class="proof-label">有理化</span>
+              <span>= <span class="frac frac-sm"><span class="num">√n (n<sup>3/2</sup> + (n−1)<sup>3/2</sup>)</span><span class="den">n<sup>3</sup> − (n−1)<sup>3</sup></span></span></span>
+            </div>
+            <div class="proof-step">
+              <span class="proof-label">抓主项</span>
+              <span>= <span class="frac frac-sm"><span class="num">n<sup>2</sup> + n<sup>1/2</sup>(n−1)<sup>3/2</sup></span><span class="den">3n<sup>2</sup> − 3n + 1</span></span> → <strong class="txt-sage">2/3</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="method-pane" id="pane-squeeze">
+          <p style="font-size:14px;color:var(--ink-soft);">最滴水不漏的严格证明：利用 √<i>x</i> 单调递增，用两个相邻积分把和式死死夹在中间。</p>
+          <div class="proof-box">
+            <div class="proof-step">
+              <span class="proof-label">单调性</span>
+              <span>∫<sub>k−1</sub><sup>k</sup> √x dx ≤ √k ≤ ∫<sub>k</sub><sup>k+1</sup> √x dx</span>
+            </div>
+            <div class="proof-step">
+              <span class="proof-label">累加</span>
+              <span><span class="frac frac-sm"><span class="num">2</span><span class="den">3</span></span> n√n ≤ ∑<sub>k=1</sub><sup>n</sup> √k ≤ <span class="frac frac-sm"><span class="num">2</span><span class="den">3</span></span> ((n+1)√(n+1) − 1)</span>
+            </div>
+            <div class="proof-step">
+              <span class="proof-label">夹逼</span>
+              <span>同除 n√n，两端均 → <strong class="txt-sage">2/3</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Generalization to k-th root -->
+      <div class="panel">
+        <h3 style="font-family:var(--font-serif);font-size:21px;margin-bottom:10px;">
+          彩蛋：换成 <span class="txt-hs">k 次方根</span> 会怎样？
+        </h3>
+        <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:12px;">
+          拖动 <i>k</i>，看看反函数 <i>y</i> = <i>x<sup>k</sup></i> 下方的比例是如何对应到高维「超棱锥」体积的。
+        </p>
+
+        <div class="control-box" style="margin-bottom:14px;">
+          <div class="control-row">
+            <span>根指数 k = <strong id="kValLabel" class="txt-hs">2</strong></span>
+            <span style="font-family:var(--font-mono);color:var(--sage);font-size:14px;" id="kResultText">答案 = 2/3 ≈ 0.6667</span>
+          </div>
+          <input type="range" class="sage-range" id="kSlider" min="1" max="6" step="1" value="2">
+        </div>
+
+        <div class="gen-visual">
+          <div style="text-align:center;font-family:var(--font-math);font-size:19px;">
+            lim<sub>n→∞</sub>
+            <span class="frac frac-sm">
+              <span class="num">1 + <sup><span class="k-dyn">2</span></sup>√2 + … + <sup><span class="k-dyn">2</span></sup>√n</span>
+              <span class="den">n · <sup><span class="k-dyn">2</span></sup>√n</span>
+            </span>
+            = 1 − <span class="frac frac-sm"><span class="num">1</span><span class="den" id="kPlus1">3</span></span>
+            = <strong class="txt-sage" id="kFrac">2/3</strong>
+          </div>
+
+          <div class="gen-ratio-bar">
+            <div class="gen-part-hs" id="genBarHs" style="width:66.7%">k/(k+1) = 66.7%</div>
+            <div class="gen-part-uni" id="genBarUni" style="width:33.3%">1/3</div>
+          </div>
+
+          <div style="font-size:13.5px;color:var(--ink-soft);line-height:1.65;" id="kGeoDesc">
+            <!-- Dynamically updated -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: RADAR & COMPARISON MATRIX -->
+<section id="radar">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">05 · Five-Dimension Profile</span>
+      <h2 class="section-title">两种思维的五维能力画像</h2>
+      <p class="section-desc">
+        它们并不是“谁更高级”的输赢关系，而是数学世界里最珍贵的两种互补本能：<strong>效率与体系</strong>，对比<strong>洞察与创造</strong>。
+      </p>
+    </div>
+
+    <div class="panel radar-layout">
+      <div class="radar-wrap">
+        <svg viewBox="0 0 360 330" id="radarSvg" aria-label="思维维度雷达图"></svg>
+        <div class="step-legend" style="margin-top:8px;">
+          <span><i class="legend-dot" style="background:var(--uni)"></i>大学生（微积分）</span>
+          <span><i class="legend-dot" style="background:var(--hs)"></i>高中生（几何直觉）</span>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>比较维度</th>
+              <th class="txt-uni">大学生思路</th>
+              <th class="txt-hs">高中生思路</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="comp-dim">前置知识</td>
+              <td>定积分定义、幂函数求导逆运算（或 Stolz 定理）</td>
+              <td>仅需初中二次函数反函数 + 立体几何棱锥体积</td>
+            </tr>
+            <tr>
+              <td class="comp-dim">解题速度</td>
+              <td>识别模板后 5 秒得出答案</td>
+              <td>需要经历 3 次试错与灵感跃迁</td>
+            </tr>
+            <tr>
+              <td class="comp-dim">几何透明度</td>
+              <td>偏“黑盒”操作——记住公式就能算，但未必看见图形</td>
+              <td>一眼看穿“为什么 <i>x</i>² 的面积占比恰好是 1/3”</td>
+            </tr>
+            <tr>
+              <td class="comp-dim">推广能力</td>
+              <td>遇到 ln <i>x</i>、sin <i>x</i>、e<sup><i>x</i></sup> 依旧轻松通吃</td>
+              <td>遇到非幂函数很难找到对应的简单立体几何体</td>
+            </tr>
+            <tr>
+              <td class="comp-dim">逻辑严密性</td>
+              <td>依托可积性定理，定义自带收尾</td>
+              <td>核心直觉无懈可击，仅需补上 1/<i>n</i> 的误差界</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EPILOGUE -->
+<footer class="epilogue">
+  <div class="epilogue-inner">
+    <h2>“AI 也很难绕过公式套路，<br>但人类会在碰壁里翻过一座山。”</h2>
+    <p>
+      正如视频作者所感叹的：如果直接让 AI 扮演“没学过积分的高中生”，它往往还是会下意识绕回平方和公式 ∑<i>j</i>² = <i>n</i>(<i>n</i>+1)(2<i>n</i>+1)/6。
+    </p>
+    <p>
+      微积分给了我们修筑高速公路的工具；但这位同学在没有路标的地方，靠着一次试错、一次翻转和一次升维，重新发明了微积分最初诞生时的灵光——<strong>而那恰恰是学数学最让人心动的部分。</strong>
+    </p>
+    <div class="epilogue-note">
+      灵感来源：爆火极限题评论区与对应解析视频 · 纯本地交互式单页（无需联网即可流畅运行）
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // Helper for HiDPI canvas sizing
+  function setupCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.round(rect.width));
+    const h = Math.max(260, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  // =========================================================
+  // SECTION 1: THREE-SHIFT INTERACTIVE THEATER
+  // =========================================================
+  const theaterCanvas = document.getElementById('theaterCanvas');
+  const theaterTabs = document.querySelectorAll('.theater-tab');
+  const theaterCopy = document.getElementById('theaterCopy');
+  const morphSlider = document.getElementById('morphSlider');
+  const morphLabel = document.getElementById('morphLabel');
+  const theaterPlayBtn = document.getElementById('theaterPlayBtn');
+  const theaterExtras = document.getElementById('theaterExtras');
+  const canvasHint = document.getElementById('canvasHint');
+
+  let currentStage = 0;
+  let morph = 1; // 0..1
+  let theaterAnimId = null;
+  let showTriangleInStage1 = true;
+
+  // 3D orbit tilt for stage 2 (pyramid)
+  let orbitYaw = 0.58;
+  let orbitPitch = 0.34;
+  let isDragging = false;
+  let dragStartX = 0, dragStartY = 0;
+
+  const stageMeta = [
+    {
+      title: '① 把数字「铺」成面积',
+      body: `<p>以视频里的 <strong>n = 5</strong> 为例：分母 5√5 正好是一个长 5、高 √5 的大长方形；分子则是 5 个宽为 1、高分别为 1、√2、√3、2、√5 的红色小矩形。</p>
+             <p>拖动滑块，看看「把分子全换成 √5（灰色部分）」为什么误差太大，以及把右上角连起来后得到的曲线 <strong>y = √x</strong> 有多贴合！</p>`,
+      quote: '“把分子全都变成根号 n 之后，这就会变成 1，当然不可能是 1……这好像更像是 y = √x 下面围成的面积。”',
+      formula: '分子面积 ≈ 曲线 y = √x 下方面积',
+      label: '连线并对比曲线',
+      hint: '拖动滑块看灰色冗余面积被削去'
+    },
+    {
+      title: '② 沿着 y = x 翻身',
+      body: `<p>高中生不会直接求 <i>y</i> = √<i>x</i> 下方的面积，于是灵机一动：<strong>把坐标系沿着虚线 y = x 对折！</strong></p>
+             <p>终点 (n, √n) 划着弧线落到 (√n, n)，原来难搞的 <i>y</i> = √<i>x</i> 摇身变成熟悉的抛物线 <strong>y = x²</strong>。红色面积 S 与蓝色面积 T 拼成完整的大长方形！</p>`,
+      quote: '“如果把它的反函数 y = x² 画出来，你发现它们相对于 x 轴围成的面积可以补成一个正方形。”',
+      formula: '红色 S = n√n − 蓝色 T（其中 T 在 y = x² 下）',
+      label: '翻转进度',
+      hint: '拖动滑块亲眼看整张图沿 y = x 镜像翻转'
+    },
+    {
+      title: '③ 把 x²「站」成正四棱锥',
+      body: `<p>最震撼的时刻：在 y = x² 图像上，任意位置 x 处那条<strong>竖线段的长度 x²</strong>，恰好是一张<strong>边长为 x 的正方形面积</strong>！</p>
+             <p>拖动滑块从 0 推到 √n，看这些正方形一片片叠加起来，严丝合缝地长成一个<strong>底边长 √n、高也 √n 的正四棱锥</strong>（祖暅原理）！</p>`,
+      quote: '“x² 这个数字就很特殊，它就像是一个四棱锥的累加，体积是 1/3，1 减 1/3 就是 2/3。”',
+      formula: 'V = ⅓ × (√n)² × √n = ⅓ n√n',
+      label: '切片累加进度',
+      hint: '💡 按住画面拖动可微微旋转观察 3D 四棱锥'
+    }
+  ];
+
+  function updateTheaterUI() {
+    const m = stageMeta[currentStage];
+    theaterCopy.innerHTML = `
+      <h3>${m.title}</h3>
+      ${m.body}
+      <div class="quote-pill">${m.quote}</div>
+      <div class="formula-callout">${m.formula}</div>
+    `;
+    morphLabel.textContent = `${m.label}：${Math.round(morph * 100)}%`;
+    canvasHint.textContent = m.hint;
+
+    theaterExtras.innerHTML = '';
+    if (currentStage === 0) {
+      const btn = document.createElement('button');
+      btn.className = 'chip-toggle' + (showTriangleInStage1 ? ' active' : '');
+      btn.textContent = '显示对角线三角形 (1/2) 对比';
+      btn.onclick = () => {
+        showTriangleInStage1 = !showTriangleInStage1;
+        btn.classList.toggle('active', showTriangleInStage1);
+        drawTheater();
+      };
+      theaterExtras.appendChild(btn);
+    } else if (currentStage === 2) {
+      const btn = document.createElement('button');
+      btn.className = 'chip-toggle';
+      btn.textContent = '重置 3D 视角';
+      btn.onclick = () => {
+        orbitYaw = 0.58;
+        orbitPitch = 0.34;
+        drawTheater();
+      };
+      theaterExtras.appendChild(btn);
+    }
+  }
+
+  function drawStage0(ctx, w, h, t) {
+    const padL = 64, padR = 46, padT = 48, padB = 56;
+    const gw = w - padL - padR;
+    const gh = h - padT - padB;
+    const n = 5;
+    const maxY = Math.sqrt(n);
+    const sx = x => padL + (x / n) * gw;
+    const sy = y => padT + gh - (y / maxY) * gh;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Light outer rectangle fill
+    ctx.fillStyle = '#FAF7F0';
+    ctx.fillRect(padL, padT, gw, gh);
+
+    // Gray discarded area (all replaced by sqrt(n)) fading as t increases
+    const e = easeInOut(t);
+    for (let k = 1; k <= n; k++) {
+      const x0 = sx(k - 1), x1 = sx(k);
+      const barTop = sy(Math.sqrt(k));
+      const fullTop = padT;
+      const grayH = (barTop - fullTop);
+      if (grayH > 0) {
+        ctx.fillStyle = `rgba(148, 163, 184, ${0.38 * (1 - 0.55 * e)})`;
+        ctx.fillRect(x0, fullTop, x1 - x0, grayH * (1 - 0.08 * e));
+        // Subtle hatch lines
+        if (e < 0.92) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x0, fullTop, x1 - x0, grayH);
+          ctx.clip();
+          ctx.strokeStyle = `rgba(100, 116, 139, ${0.28 * (1 - e)})`;
+          ctx.lineWidth = 1;
+          for (let dx = -gh; dx < gw; dx += 10) {
+            ctx.beginPath();
+            ctx.moveTo(x0 + dx, fullTop);
+            ctx.lineTo(x0 + dx + grayH, barTop);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // Bars (red/terracotta)
+    for (let k = 1; k <= n; k++) {
+      const x0 = sx(k - 1), x1 = sx(k);
+      const val = Math.sqrt(k);
+      const top = sy(val);
+      const bh = sy(0) - top;
+
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.28)';
+      ctx.fillRect(x0, top, x1 - x0, bh);
+      ctx.strokeStyle = '#C2410C';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(x0, top, x1 - x0, bh);
+
+      // Value label inside bar
+      ctx.fillStyle = '#9A3412';
+      ctx.font = '600 13px "Cambria Math", Georgia, serif';
+      ctx.textAlign = 'center';
+      const label = k === 1 ? '1' : k === 4 ? '2' : `√${k}`;
+      ctx.fillText(label, (x0 + x1) / 2, sy(0) - bh / 2 + 5);
+    }
+
+    // Overshoot highlight (golden between curve and bars)
+    if (e > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = e;
+      for (let k = 1; k <= n; k++) {
+        ctx.beginPath();
+        const x0 = k - 1, x1 = k;
+        ctx.moveTo(sx(x0), sy(Math.sqrt(k)));
+        ctx.lineTo(sx(x1), sy(Math.sqrt(k)));
+        for (let i = 20; i >= 0; i--) {
+          const xv = x0 + (i / 20) * (x1 - x0);
+          ctx.lineTo(sx(xv), sy(Math.sqrt(xv)));
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Optional triangle reference line (1/2)
+    if (showTriangleInStage1) {
+      ctx.save();
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = '#1D4ED8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx(0), sy(0));
+      ctx.lineTo(sx(n), sy(maxY));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const lblX = sx(3.55), lblY = sy(maxY * 0.71) + 28;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillRect(lblX - 82, lblY - 12, 164, 20);
+      ctx.fillStyle = '#1D4ED8';
+      ctx.font = '600 12px "Noto Sans SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('三角形对角线（面积占比 1/2）', lblX, lblY + 2);
+      ctx.restore();
+    }
+
+    // Outer rectangle border
+    ctx.strokeStyle = '#171A21';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(padL, padT, gw, gh);
+
+    // Smooth curve y = sqrt(x) progressively drawn
+    if (e > 0.02) {
+      const drawEnd = n * e;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const xv = (i / 120) * drawEnd;
+        const px = sx(xv), py = sy(Math.sqrt(xv));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#171A21';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Corner dots on curve
+      for (let k = 1; k <= n; k++) {
+        if (k <= drawEnd + 0.01) {
+          ctx.beginPath();
+          ctx.arc(sx(k), sy(Math.sqrt(k)), 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#EA580C';
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      if (e > 0.55) {
+        ctx.fillStyle = '#171A21';
+        ctx.font = 'italic 700 16px "Cambria Math", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('y = √x', sx(1.35), sy(Math.sqrt(1.35)) - 14);
+      }
+    }
+
+    // Labels
+    ctx.fillStyle = '#171A21';
+    ctx.font = '600 14px "Cambria Math", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('总长 n = 5', padL + gw / 2, h - 18);
+    ctx.save();
+    ctx.translate(22, padT + gh / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('高 √n = √5', 0, 0);
+    ctx.restore();
+
+    // Gray label top
+    ctx.fillStyle = `rgba(71, 85, 105, ${1 - 0.35 * e})`;
+    ctx.font = '600 12.5px "Noto Sans SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      e < 0.5 ? '灰色区：全部换成 √n 多算的巨大误差' : '黄色锯齿：相比曲线只剩一点误差（随 n→∞ 消失）',
+      padL + gw / 2,
+      26
+    );
+  }
+
+  function drawStage1(ctx, w, h, t) {
+    ctx.clearRect(0, 0, w, h);
+    const e = easeInOut(t);
+
+    // Square logical coordinate system [0, 1] x [0, 1] where actual domain is n x n
+    // Point P0 = (1, 0.42) represents (n, sqrt(n))
+    // After reflection across y=x, P1 = (0.42, 1) represents (sqrt(n), n)
+    const size = Math.min(w - 130, h - 92);
+    const ox = (w - size) / 2;
+    const oy = h - 46;
+    const px = u => ox + u * size;
+    const py = v => oy - v * size;
+
+    const r = 0.44; // scaled sqrt(n) / n for crisp visual contrast
+
+    // Grid subtle background
+    ctx.strokeStyle = 'rgba(23, 26, 33, 0.05)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 5; i++) {
+      const f = i / 5;
+      ctx.beginPath(); ctx.moveTo(px(f), py(0)); ctx.lineTo(px(f), py(1)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px(0), py(f)); ctx.lineTo(px(1), py(f)); ctx.stroke();
+    }
+
+    // Diagonal reflection line y = x
+    ctx.save();
+    ctx.setLineDash([7, 6]);
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(px(0), py(0));
+    ctx.lineTo(px(1.04), py(1.04));
+    ctx.stroke();
+    ctx.fillStyle = '#64748B';
+    ctx.font = 'italic 600 14px "Cambria Math", Georgia, serif';
+    ctx.fillText('y = x（镜像轴）', px(0.76), py(0.95));
+    ctx.restore();
+
+    // Transform parametric curve points by reflecting across y = x with morph e
+    // For s in [0, 1]: original curve is (u0, v0) = (s, r * sqrt(s))
+    // Reflected curve is (v0, u0)
+    // Linear reflection via 2D rotation/interpolation: (lerp(u0, v0, e), lerp(v0, u0, e))
+    const refl = (u, v) => [lerp(u, v, e), lerp(v, u, e)];
+
+    const samples = 80;
+    // Red region S (under y = sqrt(x), above after flip)
+    ctx.beginPath();
+    let p = refl(0, 0); ctx.moveTo(px(p[0]), py(p[1]));
+    for (let i = 0; i <= samples; i++) {
+      const s = i / samples;
+      p = refl(s, r * Math.sqrt(s));
+      ctx.lineTo(px(p[0]), py(p[1]));
+    }
+    p = refl(1, 0); ctx.lineTo(px(p[0]), py(p[1]));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(234, 88, 12, 0.30)';
+    ctx.fill();
+
+    // Blue region T (above y = sqrt(x), under y = x^2 after flip!)
+    ctx.beginPath();
+    p = refl(0, 0); ctx.moveTo(px(p[0]), py(p[1]));
+    for (let i = 0; i <= samples; i++) {
+      const s = i / samples;
+      p = refl(s, r * Math.sqrt(s));
+      ctx.lineTo(px(p[0]), py(p[1]));
+    }
+    p = refl(0, r); ctx.lineTo(px(p[0]), py(p[1]));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.28)';
+    ctx.fill();
+
+    // Rectangle border transformed
+    ctx.beginPath();
+    const corners = [refl(0, 0), refl(1, 0), refl(1, r), refl(0, r)];
+    ctx.moveTo(px(corners[0][0]), py(corners[0][1]));
+    corners.slice(1).forEach(c => ctx.lineTo(px(c[0]), py(c[1])));
+    ctx.closePath();
+    ctx.strokeStyle = '#171A21';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Curve stroke
+    ctx.beginPath();
+    for (let i = 0; i <= samples; i++) {
+      const s = i / samples;
+      const q = refl(s, r * Math.sqrt(s));
+      if (i === 0) ctx.moveTo(px(q[0]), py(q[1]));
+      else ctx.lineTo(px(q[0]), py(q[1]));
+    }
+    ctx.strokeStyle = '#171A21';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Ghost arc showing corner (n, sqrt(n)) moving to (sqrt(n), n)
+    const pStart = [1, r], pEnd = [r, 1];
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(29, 78, 216, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(px(pStart[0]), py(pStart[1]));
+    ctx.quadraticCurveTo(px(0.84), py(0.84), px(pEnd[0]), py(pEnd[1]));
+    ctx.stroke();
+    ctx.restore();
+
+    // Moving corner dot
+    const curCorner = refl(1, r);
+    ctx.beginPath();
+    ctx.arc(px(curCorner[0]), py(curCorner[1]), 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#1D4ED8';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#1D4ED8';
+    ctx.font = '600 13px "Cambria Math", Georgia, serif';
+    ctx.textAlign = 'left';
+    const cLabel = e < 0.5 ? '(n, √n)' : '(√n, n)';
+    ctx.fillText(cLabel, px(curCorner[0]) + 10, py(curCorner[1]) + 4);
+
+    // Region labels S and T
+    const sPos = refl(0.68, r * 0.34);
+    const tPos = refl(0.28, r * 0.72);
+    ctx.font = '700 22px "Cambria Math", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9A3412';
+    ctx.fillText('S', px(sPos[0]), py(sPos[1]) + 7);
+    ctx.fillStyle = '#1E40AF';
+    ctx.fillText('T', px(tPos[0]), py(tPos[1]) + 7);
+
+    // Axes
+    ctx.strokeStyle = '#171A21';
+    ctx.lineWidth = 1.8;
+    // x axis
+    ctx.beginPath(); ctx.moveTo(px(-0.04), py(0)); ctx.lineTo(px(1.06), py(0)); ctx.stroke();
+    // y axis
+    ctx.beginPath(); ctx.moveTo(px(0), py(-0.04)); ctx.lineTo(px(0), py(1.06)); ctx.stroke();
+    ctx.fillStyle = '#171A21';
+    ctx.font = 'italic 600 14px "Cambria Math", Georgia, serif';
+    ctx.fillText('x', px(1.09), py(0) + 5);
+    ctx.fillText('y', px(0), py(1.1));
+    ctx.font = '600 13px "Cambria Math", Georgia, serif';
+    ctx.fillText('O', px(-0.045), py(-0.055));
+
+    // Axis end labels
+    ctx.fillStyle = '#171A21';
+    ctx.textAlign = 'center';
+    ctx.fillText(e < 0.5 ? 'n' : '√n', px(lerp(1, r, e)), py(-0.065));
+    ctx.textAlign = 'right';
+    ctx.fillText(e < 0.5 ? '√n' : 'n', px(-0.03), py(lerp(r, 1, e)) + 4);
+
+    // Bottom formula readout
+    ctx.textAlign = 'center';
+    ctx.font = '700 15px "Cambria Math", Georgia, serif';
+    if (e < 0.3) {
+      ctx.fillStyle = '#9A3412';
+      ctx.fillText('y = √x   →   面积 S 很难直接算', w / 2, 28);
+    } else if (e < 0.75) {
+      ctx.fillStyle = '#4B5563';
+      ctx.fillText('镜像翻转中：x 与 y 互换 …', w / 2, 28);
+    } else {
+      ctx.fillStyle = '#1D4ED8';
+      ctx.fillText('y = x²   →   S = 大矩形 n√n − 蓝色 T', w / 2, 28);
+    }
+  }
+
+  function drawStage2(ctx, w, h, t) {
+    ctx.clearRect(0, 0, w, h);
+    const e = clamp(t, 0.04, 1);
+
+    // Top half: 2D curve y = x^2 on [0, 1]
+    const gLeft = 88, gRight = w - 88;
+    const gW = gRight - gLeft;
+    const gTop = 28, gBot = 148;
+    const gH = gBot - gTop;
+    const gx = u => gLeft + u * gW;
+    const gy = v => gBot - v * gH;
+
+    // Area under y = x^2 up to e
+    ctx.beginPath();
+    ctx.moveTo(gx(0), gy(0));
+    for (let i = 0; i <= 60; i++) {
+      const u = (i / 60) * e;
+      ctx.lineTo(gx(u), gy(u * u));
+    }
+    ctx.lineTo(gx(e), gy(0));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+    ctx.fill();
+
+    // Vertical slice bars on 2D graph
+    const numSlices = 14;
+    ctx.strokeStyle = 'rgba(29, 78, 216, 0.35)';
+    ctx.lineWidth = 1.2;
+    for (let i = 1; i <= numSlices; i++) {
+      const u = i / numSlices;
+      if (u <= e + 0.001) {
+        ctx.beginPath();
+        ctx.moveTo(gx(u), gy(0));
+        ctx.lineTo(gx(u), gy(u * u));
+        ctx.stroke();
+      }
+    }
+
+    // Full curve y = x^2
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const u = i / 80;
+      if (i === 0) ctx.moveTo(gx(u), gy(u * u));
+      else ctx.lineTo(gx(u), gy(u * u));
+    }
+    ctx.strokeStyle = '#171A21';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Active red segment at x = e
+    ctx.strokeStyle = '#DC2626';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(gx(e), gy(0));
+    ctx.lineTo(gx(e), gy(e * e));
+    ctx.stroke();
+
+    // Axes for 2D graph
+    ctx.strokeStyle = '#171A21';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(gx(0), gy(0)); ctx.lineTo(gx(1.05), gy(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx(0), gy(0)); ctx.lineTo(gx(0), gy(1.08)); ctx.stroke();
+
+    ctx.fillStyle = '#171A21';
+    ctx.font = 'italic 700 15px "Cambria Math", Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('y = x²', gx(0.76), gy(0.82));
+    ctx.fillStyle = '#DC2626';
+    ctx.font = '700 12.5px "Noto Sans SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('线段长 = x²', gx(e), gy(e * e) - 10);
+
+    ctx.fillStyle = '#4B5563';
+    ctx.font = '600 12px "Cambria Math", Georgia, serif';
+    ctx.fillText('0', gx(0), gy(0) + 16);
+    ctx.fillText('√n', gx(1), gy(0) + 16);
+
+    // Bottom half: 3D Square Pyramid along horizontal x-axis
+    const centerY = 258;
+    const centerX = w * 0.5;
+    const scale3D = Math.min(w * 0.40, 200);
+    const hs = 0.34;
+
+    // Project 3D point (ux in [0, 1], uy, uz)
+    const cosY = Math.cos(orbitYaw - 0.58);
+    const sinY = Math.sin(orbitYaw - 0.58);
+    const pitch = orbitPitch;
+
+    function proj(ux, uy, uz) {
+      const x = (ux - 0.5) * 1.15;
+      const y = uy;
+      const z = uz;
+      const rx = x * cosY - z * sinY;
+      const rz = x * sinY + z * cosY;
+      const px = centerX + rx * scale3D + rz * scale3D * 0.42;
+      const py = centerY - y * scale3D * Math.cos(pitch) + rz * scale3D * Math.sin(pitch) * 0.72;
+      return [px, py];
+    }
+
+    // Guide dashed line connecting 2D x=e down to exact top-center of pyramid slice
+    const sliceTop = proj(e, hs * e, 0);
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(220, 38, 38, 0.5)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(gx(e), gy(0) + 4);
+    ctx.lineTo(sliceTop[0], sliceTop[1]);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw outer pyramid wireframe (base at u = 1)
+    const apex = proj(0, 0, 0);
+    const basePts = [
+      proj(1, -hs, -hs),
+      proj(1,  hs, -hs),
+      proj(1,  hs,  hs),
+      proj(1, -hs,  hs)
+    ];
+
+    // Draw stacked slices up to e
+    const stackCount = 16;
+    for (let i = 1; i <= stackCount; i++) {
+      const u = i / stackCount;
+      if (u > e + 0.001) break;
+      const s = hs * u;
+      const pts = [
+        proj(u, -s, -s),
+        proj(u,  s, -s),
+        proj(u,  s,  s),
+        proj(u, -s,  s)
+      ];
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      pts.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+      ctx.closePath();
+      ctx.fillStyle = `rgba(37, 99, 235, ${0.07 + 0.06 * u})`;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(29, 78, 216, 0.38)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Active glowing red-blue front square slice at u = e
+    const cs = hs * e;
+    const curPts = [
+      proj(e, -cs, -cs),
+      proj(e,  cs, -cs),
+      proj(e,  cs,  cs),
+      proj(e, -cs,  cs)
+    ];
+    ctx.beginPath();
+    ctx.moveTo(curPts[0][0], curPts[0][1]);
+    curPts.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(234, 88, 12, 0.32)';
+    ctx.fill();
+    ctx.strokeStyle = '#DC2626';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Pyramid wireframe dashed edges
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(23, 26, 33, 0.52)';
+    ctx.lineWidth = 1.5;
+    basePts.forEach(bp => {
+      ctx.beginPath();
+      ctx.moveTo(apex[0], apex[1]);
+      ctx.lineTo(bp[0], bp[1]);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.moveTo(basePts[0][0], basePts[0][1]);
+    basePts.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    // Center height axis
+    const baseMid = proj(1, 0, 0);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(apex[0], apex[1]);
+    ctx.lineTo(baseMid[0], baseMid[1]);
+    ctx.stroke();
+    ctx.restore();
+
+    // Apex dot
+    ctx.beginPath();
+    ctx.arc(apex[0], apex[1], 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#171A21';
+    ctx.fill();
+
+    // Caption label
+    ctx.fillStyle = '#171A21';
+    ctx.font = '700 13px "Noto Sans SC", sans-serif';
+    ctx.textAlign = 'center';
+    const pct = Math.round(e * e * e * 100);
+    ctx.fillText(`正四棱锥已填充体积 ≈ ${pct}%（完整体积 V = ⅓ · (√n)² · √n = ⅓ n√n）`, w / 2, h - 18);
+
+    // Side label at base
+    ctx.fillStyle = '#1E40AF';
+    ctx.font = '600 12.5px "Cambria Math", Georgia, serif';
+    ctx.textAlign = 'left';
+    const labelPt = proj(1.03, 0.02, hs);
+    ctx.fillText('底边 √n', labelPt[0] + 6, labelPt[1]);
+  }
+
+  function drawTheater() {
+    const { ctx, w, h } = setupCanvas(theaterCanvas);
+    if (currentStage === 0) drawStage0(ctx, w, h, morph);
+    else if (currentStage === 1) drawStage1(ctx, w, h, morph);
+    else drawStage2(ctx, w, h, morph);
+  }
+
+  function setStage(idx) {
+    stopTheaterAnim();
+    currentStage = idx;
+    theaterTabs.forEach((btn, i) => {
+      const active = i === idx;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    morph = 0;
+    morphSlider.value = 0;
+    updateTheaterUI();
+    playTheaterAnim();
+  }
+
+  function stopTheaterAnim() {
+    if (theaterAnimId) {
+      cancelAnimationFrame(theaterAnimId);
+      theaterAnimId = null;
+    }
+    theaterPlayBtn.textContent = '▶ 自动演示';
+  }
+
+  function playTheaterAnim() {
+    stopTheaterAnim();
+    let start = null;
+    const duration = currentStage === 2 ? 2400 : 1700;
+    const fromVal = 0;
+    theaterPlayBtn.textContent = '■ 停止';
+
+    function step(ts) {
+      if (!start) start = ts;
+      const p = clamp((ts - start) / duration, 0, 1);
+      morph = lerp(fromVal, 1, p);
+      morphSlider.value = Math.round(morph * 100);
+      morphLabel.textContent = `${stageMeta[currentStage].label}：${Math.round(morph * 100)}%`;
+      drawTheater();
+      if (p < 1) {
+        theaterAnimId = requestAnimationFrame(step);
+      } else {
+        stopTheaterAnim();
+      }
+    }
+    theaterAnimId = requestAnimationFrame(step);
+  }
+
+  theaterTabs.forEach(tab => {
+    tab.addEventListener('click', () => setStage(Number(tab.dataset.stage)));
+  });
+
+  morphSlider.addEventListener('input', () => {
+    stopTheaterAnim();
+    morph = Number(morphSlider.value) / 100;
+    morphLabel.textContent = `${stageMeta[currentStage].label}：${Math.round(morph * 100)}%`;
+    drawTheater();
+  });
+
+  theaterPlayBtn.addEventListener('click', () => {
+    if (theaterAnimId) stopTheaterAnim();
+    else playTheaterAnim();
+  });
+
+  // Gentle 3D drag on Stage 2
+  theaterCanvas.addEventListener('pointerdown', e => {
+    if (currentStage !== 2) return;
+    isDragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    theaterCanvas.setPointerCapture(e.pointerId);
+  });
+  theaterCanvas.addEventListener('pointermove', e => {
+    if (!isDragging || currentStage !== 2) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    orbitYaw = clamp(orbitYaw + dx * 0.008, -0.45, 1.35);
+    orbitPitch = clamp(orbitPitch + dy * 0.006, 0.05, 0.78);
+    drawTheater();
+  });
+  theaterCanvas.addEventListener('pointerup', () => { isDragging = false; });
+  theaterCanvas.addEventListener('pointercancel', () => { isDragging = false; });
+
+  // =========================================================
+  // SECTION 2: PARALLEL WALKTHROUGH MODE
+  // =========================================================
+  const modeAllBtn = document.getElementById('modeAllBtn');
+  const modeStepBtn = document.getElementById('modeStepBtn');
+  const parallelRows = document.querySelectorAll('.parallel-row');
+  const walkthroughControls = document.getElementById('walkthroughControls');
+  const prevStepBtn = document.getElementById('prevStepBtn');
+  const nextStepBtn = document.getElementById('nextStepBtn');
+  const walkthroughStatus = document.getElementById('walkthroughStatus');
+
+  let stepMode = false;
+  let activeStep = 0;
+
+  function renderParallelMode() {
+    modeAllBtn.classList.toggle('active', !stepMode);
+    modeStepBtn.classList.toggle('active', stepMode);
+    walkthroughControls.classList.toggle('visible', stepMode);
+    parallelRows.forEach((row, idx) => {
+      row.classList.toggle('dimmed', stepMode && idx !== activeStep);
+    });
+    walkthroughStatus.textContent = `第 ${activeStep + 1} / ${parallelRows.length} 幕`;
+    prevStepBtn.disabled = activeStep === 0;
+    nextStepBtn.disabled = activeStep === parallelRows.length - 1;
+    prevStepBtn.style.opacity = activeStep === 0 ? '0.45' : '1';
+    nextStepBtn.style.opacity = activeStep === parallelRows.length - 1 ? '0.45' : '1';
+  }
+
+  modeAllBtn.addEventListener('click', () => { stepMode = false; renderParallelMode(); });
+  modeStepBtn.addEventListener('click', () => {
+    stepMode = true;
+    renderParallelMode();
+    parallelRows[activeStep].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  prevStepBtn.addEventListener('click', () => {
+    if (activeStep > 0) {
+      activeStep--;
+      renderParallelMode();
+      parallelRows[activeStep].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  nextStepBtn.addEventListener('click', () => {
+    if (activeStep < parallelRows.length - 1) {
+      activeStep++;
+      renderParallelMode();
+      parallelRows[activeStep].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  // =========================================================
+  // SECTION 3: LIVE RIEMANN CONVERGENCE LAB
+  // =========================================================
+  const riemannCanvas = document.getElementById('riemannCanvas');
+  const nSlider = document.getElementById('nSlider');
+  const riemannPlayBtn = document.getElementById('riemannPlayBtn');
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  const toggleAllSqrt = document.getElementById('toggleAllSqrt');
+  const toggleTriangle = document.getElementById('toggleTriangle');
+  const toggleErrors = document.getElementById('toggleErrors');
+
+  const mN = document.getElementById('mN');
+  const mRatio = document.getElementById('mRatio');
+  const mErr = document.getElementById('mErr');
+  const mBound = document.getElementById('mBound');
+  const mSumText = document.getElementById('mSumText');
+  const errBarFill = document.getElementById('errBarFill');
+  const errBarBound = document.getElementById('errBarBound');
+
+  let curN = 5;
+  let rShowAllSqrt = false;
+  let rShowTriangle = false;
+  let rShowErrors = true;
+  let riemannTimer = null;
+
+  function drawRiemann() {
+    const { ctx, w, h } = setupCanvas(riemannCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 52, padR = 26, padT = 34, padB = 46;
+    const gw = w - padL - padR;
+    const gh = h - padT - padB;
+    const sx = u => padL + u * gw; // u in [0, 1]
+    const sy = v => padT + gh - v * gh; // v in [0, 1]
+
+    // Background outer unit rectangle
+    ctx.fillStyle = rShowAllSqrt ? 'rgba(148, 163, 184, 0.25)' : '#FAF7F0';
+    ctx.fillRect(padL, padT, gw, gh);
+
+    // Bars (normalized x = k/n, y = sqrt(k/n))
+    for (let k = 1; k <= curN; k++) {
+      const u0 = (k - 1) / curN;
+      const u1 = k / curN;
+      const val = Math.sqrt(u1);
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.28)';
+      ctx.fillRect(sx(u0), sy(val), sx(u1) - sx(u0), sy(0) - sy(val));
+      if (curN <= 50) {
+        ctx.strokeStyle = 'rgba(194, 65, 12, 0.55)';
+        ctx.lineWidth = curN <= 20 ? 1.2 : 0.7;
+        ctx.strokeRect(sx(u0), sy(val), sx(u1) - sx(u0), sy(0) - sy(val));
+      }
+
+      // Highlight overshoot error slivers
+      if (rShowErrors && curN <= 80) {
+        ctx.beginPath();
+        ctx.moveTo(sx(u0), sy(val));
+        ctx.lineTo(sx(u1), sy(val));
+        const sub = curN <= 20 ? 10 : 3;
+        for (let i = sub; i >= 0; i--) {
+          const uv = lerp(u0, u1, i / sub);
+          ctx.lineTo(sx(uv), sy(Math.sqrt(uv)));
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.72)';
+        ctx.fill();
+      }
+    }
+
+    // Optional triangle reference
+    if (rShowTriangle) {
+      ctx.save();
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = '#1D4ED8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(sx(0), sy(0));
+      ctx.lineTo(sx(1), sy(1));
+      ctx.stroke();
+      ctx.fillStyle = '#1D4ED8';
+      ctx.font = '600 12px "Noto Sans SC", sans-serif';
+      ctx.fillText('y = x (面积 = 1/2)', sx(0.54), sy(0.45));
+      ctx.restore();
+    }
+
+    // Smooth curve y = sqrt(x)
+    ctx.beginPath();
+    for (let i = 0; i <= 150; i++) {
+      const u = i / 150;
+      if (i === 0) ctx.moveTo(sx(u), sy(Math.sqrt(u)));
+      else ctx.lineTo(sx(u), sy(Math.sqrt(u)));
+    }
+    ctx.strokeStyle = '#171A21';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Outer border
+    ctx.strokeStyle = '#171A21';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(padL, padT, gw, gh);
+
+    // Labels
+    ctx.fillStyle = '#171A21';
+    ctx.font = '600 12px "Cambria Math", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('0', sx(0), sy(0) + 18);
+    ctx.fillText(`n = ${curN}（归一化为 1）`, sx(0.5), sy(0) + 32);
+    ctx.fillText('1', sx(1), sy(0) + 18);
+
+    ctx.textAlign = 'right';
+    ctx.fillText('1', sx(0) - 8, sy(1) + 4);
+    ctx.fillText('0.5', sx(0) - 8, sy(0.5) + 4);
+    ctx.fillText('0', sx(0) - 8, sy(0) + 4);
+
+    // Top annotation
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0F766E';
+    ctx.font = '700 13px "Noto Sans SC", sans-serif';
+    ctx.fillText(`曲线下方真实占比 = 2/3 ≈ 0.66667`, sx(0.5), 21);
+
+    // Compute exact numerical values
+    let sum = 0;
+    for (let k = 1; k <= curN; k++) sum += Math.sqrt(k);
+    const denom = curN * Math.sqrt(curN);
+    const ratio = sum / denom;
+    const err = ratio - 2 / 3;
+    const bound = 1 / curN;
+
+    mN.textContent = String(curN);
+    mRatio.textContent = ratio.toFixed(5);
+    mErr.textContent = err.toFixed(5);
+    mBound.textContent = bound.toFixed(5);
+    mSumText.textContent = `∑√k = ${sum.toFixed(2)}`;
+
+    const maxScale = 0.35;
+    errBarFill.style.width = `${clamp((err / maxScale) * 100, 1, 100)}%`;
+    errBarBound.style.left = `${clamp((bound / maxScale) * 100, 0, 100)}%`;
+
+    presetBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.n) === curN));
+  }
+
+  function stopRiemannPlay() {
+    if (riemannTimer) {
+      clearInterval(riemannTimer);
+      riemannTimer = null;
+    }
+    riemannPlayBtn.textContent = '▶ 动画逼近';
+  }
+
+  nSlider.addEventListener('input', () => {
+    stopRiemannPlay();
+    curN = Number(nSlider.value);
+    drawRiemann();
+  });
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopRiemannPlay();
+      curN = Number(btn.dataset.n);
+      nSlider.value = curN;
+      drawRiemann();
+    });
+  });
+
+  riemannPlayBtn.addEventListener('click', () => {
+    if (riemannTimer) {
+      stopRiemannPlay();
+      return;
+    }
+    curN = 1;
+    nSlider.value = 1;
+    drawRiemann();
+    riemannPlayBtn.textContent = '■ 暂停';
+    riemannTimer = setInterval(() => {
+      const step = curN < 15 ? 1 : curN < 40 ? 2 : 4;
+      curN = Math.min(120, curN + step);
+      nSlider.value = curN;
+      drawRiemann();
+      if (curN >= 120) stopRiemannPlay();
+    }, 90);
+  });
+
+  toggleAllSqrt.addEventListener('click', () => {
+    rShowAllSqrt = !rShowAllSqrt;
+    toggleAllSqrt.classList.toggle('active', rShowAllSqrt);
+    drawRiemann();
+  });
+  toggleTriangle.addEventListener('click', () => {
+    rShowTriangle = !rShowTriangle;
+    toggleTriangle.classList.toggle('active', rShowTriangle);
+    drawRiemann();
+  });
+  toggleErrors.addEventListener('click', () => {
+    rShowErrors = !rShowErrors;
+    toggleErrors.classList.toggle('active', rShowErrors);
+    drawRiemann();
+  });
+
+  // =========================================================
+  // SECTION 4: COLLEGE WEAPONS TABS & K-TH ROOT LAB
+  // =========================================================
+  document.querySelectorAll('.method-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.method;
+      document.querySelectorAll('.method-tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.method-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${target}`));
+    });
+  });
+
+  const kSlider = document.getElementById('kSlider');
+  const kValLabel = document.getElementById('kValLabel');
+  const kResultText = document.getElementById('kResultText');
+  const kPlus1 = document.getElementById('kPlus1');
+  const kFrac = document.getElementById('kFrac');
+  const genBarHs = document.getElementById('genBarHs');
+  const genBarUni = document.getElementById('genBarUni');
+  const kGeoDesc = document.getElementById('kGeoDesc');
+
+  const geoDescriptions = {
+    1: '<strong>2 维几何（直角三角形）</strong>：反函数是直线 <i>y = x</i>。把无数条线段 <i>x</i> 叠成直角三角形，面积占比 <strong>1/2</strong>，互补得 <strong>1 − 1/2 = 1/2</strong>。',
+    2: '<strong>3 维几何（正四棱锥）</strong>：反函数是 <i>y = x²</i>。每条线段看成正方形面积 <i>x²</i>，叠出底高相等的正四棱锥，体积占比 <strong>1/3</strong>，互补得 <strong>2/3</strong>！',
+    3: '<strong>4 维几何（超正方锥）</strong>：反函数是 <i>y = x³</i>。每条线段看成立方体体积 <i>x³</i>，在四维空间叠出超棱锥，超体积占比 <strong>1/4</strong>，互补得 <strong>3/4</strong>！',
+    4: '<strong>5 维几何（5 维超棱锥）</strong>：反函数是 <i>y = x⁴</i>。4 维超立方体切片在 5 维中累加，占比 <strong>1/5</strong>，互补得 <strong>4/5</strong>。',
+    5: '<strong>6 维几何（6 维超棱锥）</strong>：反函数是 <i>y = x⁵</i>。规律惊人统一：<i>n</i> 维锥体体积永远是外接超柱体的 <strong>1/n</strong>，所以互补得 <strong>5/6</strong>。',
+    6: '<strong>7 维几何（7 维超棱锥）</strong>：反函数是 <i>y = x⁶</i>。大学生只需把幂函数指数改成 1/6；高中生的直觉则自然升到了第七维度——<strong>6/7</strong>。'
+  };
+
+  function updateKLab() {
+    const k = Number(kSlider.value);
+    const ratio = k / (k + 1);
+    const comp = 1 / (k + 1);
+    kValLabel.textContent = String(k);
+    kResultText.textContent = `答案 = ${k}/${k + 1} ≈ ${ratio.toFixed(4)}`;
+    kPlus1.textContent = String(k + 1);
+    kFrac.textContent = `${k}/${k + 1}`;
+    document.querySelectorAll('.k-dyn').forEach(el => el.textContent = String(k));
+    genBarHs.style.width = `${ratio * 100}%`;
+    genBarHs.textContent = `${k}/${k + 1} (${(ratio * 100).toFixed(1)}%)`;
+    genBarUni.style.width = `${comp * 100}%`;
+    genBarUni.textContent = `1/${k + 1}`;
+    kGeoDesc.innerHTML = geoDescriptions[k];
+  }
+  kSlider.addEventListener('input', updateKLab);
+
+  // =========================================================
+  // SECTION 5: SVG RADAR CHART
+  // =========================================================
+  function drawRadar() {
+    const svg = document.getElementById('radarSvg');
+    const cx = 180, cy = 165, R = 112;
+    const labels = ['解题速度', '通用推广力', '逻辑严密性', '零门槛友好', '几何直观感'];
+    const uniVals = [0.98, 0.96, 0.96, 0.30, 0.38];
+    const hsVals  = [0.42, 0.48, 0.78, 0.95, 0.99];
+    const N = labels.length;
+
+    const pt = (i, r) => {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / N;
+      return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+    };
+
+    let html = '';
+    // Concentric pentagons
+    [0.25, 0.5, 0.75, 1].forEach(level => {
+      const pts = Array.from({ length: N }, (_, i) => pt(i, R * level).join(',')).join(' ');
+      html += `<polygon points="${pts}" fill="${level === 1 ? '#FAF7F0' : 'none'}" stroke="#D1C7AE" stroke-width="1"/>`;
+    });
+
+    // Axes & labels
+    labels.forEach((lbl, i) => {
+      const [x, y] = pt(i, R);
+      const [lx, ly] = pt(i, R + 28);
+      html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E5DEC9" stroke-width="1"/>`;
+      html += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#374151">${lbl}</text>`;
+    });
+
+    // University polygon
+    const uPts = uniVals.map((v, i) => pt(i, R * v).join(',')).join(' ');
+    html += `<polygon points="${uPts}" fill="rgba(29, 78, 216, 0.18)" stroke="#1D4ED8" stroke-width="2.4"/>`;
+    uniVals.forEach((v, i) => {
+      const [x, y] = pt(i, R * v);
+      html += `<circle cx="${x}" cy="${y}" r="4" fill="#1D4ED8" stroke="#fff" stroke-width="1.5"/>`;
+    });
+
+    // High school polygon
+    const hPts = hsVals.map((v, i) => pt(i, R * v).join(',')).join(' ');
+    html += `<polygon points="${hPts}" fill="rgba(194, 65, 12, 0.20)" stroke="#C2410C" stroke-width="2.4"/>`;
+    hsVals.forEach((v, i) => {
+      const [x, y] = pt(i, R * v);
+      html += `<circle cx="${x}" cy="${y}" r="4" fill="#C2410C" stroke="#fff" stroke-width="1.5"/>`;
+    });
+
+    svg.innerHTML = html;
+  }
+
+  // Initial renders & responsive redraw
+  updateTheaterUI();
+  drawTheater();
+  renderParallelMode();
+  drawRiemann();
+  updateKLab();
+  drawRadar();
+
+  window.addEventListener('resize', () => {
+    drawTheater();
+    drawRiemann();
+  });
+})();
+</script>
+</body>
+</html>
