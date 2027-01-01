@@ -805,17 +805,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .qa-issue-link {
-      color: var(--ink-3);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .qa-issue-link:hover {
-      color: var(--ink);
-      text-decoration: underline;
-    }
-
     .qa-content {
       font-size: 0.92rem;
       line-height: 1.6;
@@ -2364,8 +2353,8 @@
                 ${q.problemTitle ? `<span class="qa-prob-tag">${esc(q.problemTitle)}</span>` : ''}
               </div>
               <div class="qa-meta-right">
+                ${teacherUnlocked ? `<span>#${esc(q.number)}</span>` : ''}
                 <span>${esc(formatShortDateTime(q.createdAt))}</span>
-                ${q.url ? `<a class="qa-issue-link" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">#${esc(q.number)} ↗</a>` : ''}
               </div>
             </div>
             ${q.content ? `<div class="qa-content">${esc(q.content)}</div>` : ''}
