@@ -904,6 +904,128 @@
       color: var(--ink-3);
     }
 
+    /* Teacher Mode */
+    .ghost-btn.teacher-active {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #047857;
+    }
+
+    .teacher-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f4f8f5;
+      border: 1px solid #d7e8dc;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .teacher-bar.open { display: flex; }
+
+    .teacher-bar input[type="password"] {
+      flex: 1;
+      min-width: 170px;
+      max-width: 260px;
+      border: 1px solid #b7d7c1;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .teacher-bar input[type="password"]:focus { border-color: #059669; }
+
+    .teacher-bar-msg {
+      font-size: 0.76rem;
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .qa-teacher-actions {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f2efe9;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .t-action-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .t-action-btn:hover { background: var(--surface); border-color: var(--border-hover); color: var(--ink); }
+    .t-action-btn.ok:hover { background: #ecfdf5; border-color: #86efac; color: #047857; }
+    .t-action-btn.del:hover { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+
+    .t-reply-box {
+      margin-top: 10px;
+      background: #f8faf8;
+      border: 1px solid #d7e8dc;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: none;
+    }
+
+    .t-reply-box.open { display: block; }
+
+    .t-reply-box textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+      border: 1px solid #d4d4d8;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      outline: none;
+      background: #fff;
+    }
+
+    .t-reply-box textarea:focus { border-color: #059669; }
+
+    .t-reply-foot {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .t-reply-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--ink-2);
+    }
+
+    .t-reply-left label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
     /* ================= Study Log Section ================= */
     .stats-row {
       display: grid;
@@ -1502,10 +1624,19 @@
       <div class="section-head">
         <h2>提问区</h2>
         <div class="section-actions">
+          <button type="button" class="ghost-btn" id="teacherToggleBtn">🔒 老师模式</button>
           <button type="button" class="ghost-btn" id="qaCopyBtn">复制待解决</button>
           <button type="button" class="ghost-btn" id="qaRefreshBtn">刷新</button>
         </div>
       </div>
+
+      <form class="teacher-bar" id="teacherBar">
+        <span style="font-weight:700;color:#047857;">老师验证</span>
+        <input type="password" id="teacherKeyInput" placeholder="输入 Vercel 里配置的 TEACHER_KEY" autocomplete="off" />
+        <button type="submit" class="ghost-btn primary" id="teacherUnlockBtn">解锁</button>
+        <button type="button" class="ghost-btn" id="teacherCancelBtn">取消</button>
+        <span class="teacher-bar-msg" id="teacherBarMsg"></span>
+      </form>
 
       <form class="qa-composer" id="qaForm">
         <textarea id="qaText" maxlength="1000" placeholder="哪道题卡住了？可打字、拖拽或 Ctrl+V 贴图（只拍题目/草稿，勿含个人隐私）…"></textarea>
@@ -1932,6 +2063,103 @@
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxClose = document.getElementById('lightboxClose');
+    const teacherToggleBtn = document.getElementById('teacherToggleBtn');
+    const teacherBar = document.getElementById('teacherBar');
+    const teacherKeyInput = document.getElementById('teacherKeyInput');
+    const teacherUnlockBtn = document.getElementById('teacherUnlockBtn');
+    const teacherCancelBtn = document.getElementById('teacherCancelBtn');
+    const teacherBarMsg = document.getElementById('teacherBarMsg');
+
+    const TEACHER_KEY_STORAGE = 'cindy_teacher_key';
+    let teacherKey = '';
+    try { teacherKey = window.localStorage.getItem(TEACHER_KEY_STORAGE) || ''; } catch (_) {}
+    let teacherUnlocked = Boolean(teacherKey);
+    let replyDraftImages = {}; // { [issueNumber]: [{dataUrl, sizeKB}] }
+
+    function syncTeacherBtn() {
+      if (teacherUnlocked) {
+        teacherToggleBtn.textContent = '🔓 退出老师模式';
+        teacherToggleBtn.classList.add('teacher-active');
+        teacherBar.classList.remove('open');
+      } else {
+        teacherToggleBtn.textContent = '🔒 老师模式';
+        teacherToggleBtn.classList.remove('teacher-active');
+      }
+    }
+
+    teacherToggleBtn.addEventListener('click', () => {
+      if (teacherUnlocked) {
+        teacherUnlocked = false;
+        teacherKey = '';
+        try { window.localStorage.removeItem(TEACHER_KEY_STORAGE); } catch (_) {}
+        syncTeacherBtn();
+        renderQaList();
+        showToast('已退出老师模式');
+      } else {
+        teacherBarMsg.textContent = '';
+        teacherBar.classList.toggle('open');
+        if (teacherBar.classList.contains('open')) teacherKeyInput.focus();
+      }
+    });
+
+    teacherCancelBtn.addEventListener('click', () => teacherBar.classList.remove('open'));
+
+    teacherBar.addEventListener('submit', async e => {
+      e.preventDefault();
+      const val = teacherKeyInput.value.trim();
+      if (!val) {
+        teacherBarMsg.textContent = '请输入老师口令';
+        return;
+      }
+      teacherUnlockBtn.disabled = true;
+      teacherBarMsg.textContent = '';
+      try {
+        const res = await fetch('/api/teacher', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'auth', teacherKey: val }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          teacherBarMsg.textContent = data.error || '验证失败';
+          return;
+        }
+        teacherKey = val;
+        teacherUnlocked = true;
+        try { window.localStorage.setItem(TEACHER_KEY_STORAGE, val); } catch (_) {}
+        teacherKeyInput.value = '';
+        syncTeacherBtn();
+        renderQaList();
+        showToast('已解锁老师模式');
+      } catch (_) {
+        teacherBarMsg.textContent = '网络错误，请稍后重试';
+      } finally {
+        teacherUnlockBtn.disabled = false;
+      }
+    });
+
+    async function callTeacherApi(payload) {
+      const res = await fetch('/api/teacher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, teacherKey }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        teacherUnlocked = false;
+        teacherKey = '';
+        try { window.localStorage.removeItem(TEACHER_KEY_STORAGE); } catch (_) {}
+        syncTeacherBtn();
+        renderQaList();
+        throw new Error(data.error || '老师口令已失效，请重新解锁');
+      }
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || '操作失败');
+      }
+      return data;
+    }
+
+    syncTeacherBtn();
 
     function openLightbox(src) {
       lightboxImg.src = src;
@@ -2143,6 +2371,27 @@
             ${q.content ? `<div class="qa-content">${esc(q.content)}</div>` : ''}
             ${renderImgGrid(q.images)}
             ${repliesHtml}
+            ${teacherUnlocked ? `
+              <div class="qa-teacher-actions">
+                <button type="button" class="t-action-btn ok" data-t-reply-toggle="${esc(q.number)}">💬 回复</button>
+                <button type="button" class="t-action-btn" data-t-status="${esc(q.number)}" data-next-state="${isSolved ? 'open' : 'closed'}">
+                  ${isSolved ? '重新打开' : '✓ 标记已解决'}
+                </button>
+                <button type="button" class="t-action-btn del" data-t-del="${esc(q.number)}">🗑 删除</button>
+              </div>
+              <div class="t-reply-box" id="treply-${esc(q.number)}">
+                <textarea placeholder="写下你的解答，支持 Ctrl+V 粘贴解题照片…" data-t-text="${esc(q.number)}"></textarea>
+                <div class="qa-preview-strip" data-t-strip="${esc(q.number)}"></div>
+                <input type="file" accept="image/*" multiple hidden data-t-file="${esc(q.number)}" />
+                <div class="t-reply-foot">
+                  <div class="t-reply-left">
+                    <button type="button" class="t-action-btn" data-t-imgbtn="${esc(q.number)}">📷 配图</button>
+                    <label><input type="checkbox" checked data-t-close="${esc(q.number)}" /> 回复并标已解决</label>
+                  </div>
+                  <button type="button" class="ghost-btn primary" data-t-send="${esc(q.number)}">发送回复</button>
+                </div>
+              </div>
+            ` : ''}
           </article>
         `;
       }).join('');
@@ -2150,6 +2399,167 @@
       qaList.querySelectorAll('[data-zoom-src]').forEach(btn => {
         btn.addEventListener('click', () => openLightbox(btn.dataset.zoomSrc));
       });
+
+      if (teacherUnlocked) {
+        const renderReplyStrip = (num) => {
+          const strip = qaList.querySelector(`[data-t-strip="${num}"]`);
+          if (!strip) return;
+          const imgs = replyDraftImages[num] || [];
+          strip.innerHTML = '';
+          imgs.forEach((im, idx) => {
+            const box = document.createElement('div');
+            box.className = 'qa-preview-item';
+            const img = document.createElement('img');
+            img.src = im.dataUrl;
+            img.addEventListener('click', () => openLightbox(im.dataUrl));
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'qa-preview-del';
+            del.textContent = '×';
+            del.addEventListener('click', () => {
+              replyDraftImages[num].splice(idx, 1);
+              renderReplyStrip(num);
+            });
+            box.appendChild(img);
+            box.appendChild(del);
+            strip.appendChild(box);
+          });
+        };
+
+        const addReplyFiles = async (num, files) => {
+          if (!T || !T.compressImage) return;
+          if (!replyDraftImages[num]) replyDraftImages[num] = [];
+          for (const f of Array.from(files || []).filter(x => x.type && x.type.startsWith('image/'))) {
+            if (replyDraftImages[num].length >= 3) { showToast('最多附 3 张图'); break; }
+            try {
+              const out = await T.compressImage(f);
+              replyDraftImages[num].push(out);
+              renderReplyStrip(num);
+            } catch (err) {
+              showToast(err.message || '图片处理失败');
+            }
+          }
+        };
+
+        qaList.querySelectorAll('[data-t-reply-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const num = btn.dataset.tReplyToggle;
+            const box = document.getElementById(`treply-${num}`);
+            if (!box) return;
+            box.classList.toggle('open');
+            if (box.classList.contains('open')) {
+              const ta = box.querySelector('textarea');
+              if (ta) ta.focus();
+            }
+          });
+        });
+
+        qaList.querySelectorAll('[data-t-imgbtn]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const num = btn.dataset.tImgbtn;
+            const fInput = qaList.querySelector(`[data-t-file="${num}"]`);
+            if (fInput) fInput.click();
+          });
+        });
+
+        qaList.querySelectorAll('[data-t-file]').forEach(inp => {
+          inp.addEventListener('change', async () => {
+            await addReplyFiles(inp.dataset.tFile, inp.files);
+            inp.value = '';
+          });
+        });
+
+        qaList.querySelectorAll('[data-t-text]').forEach(ta => {
+          ta.addEventListener('paste', async e => {
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            const files = [];
+            for (const it of items) {
+              if (it.type && it.type.startsWith('image/')) {
+                const f = it.getAsFile();
+                if (f) files.push(f);
+              }
+            }
+            if (files.length > 0) await addReplyFiles(ta.dataset.tText, files);
+          });
+        });
+
+        qaList.querySelectorAll('[data-t-send]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const num = Number(btn.dataset.tSend);
+            const ta = qaList.querySelector(`[data-t-text="${num}"]`);
+            const closeChk = qaList.querySelector(`[data-t-close="${num}"]`);
+            const text = ta ? ta.value.trim() : '';
+            const imgs = replyDraftImages[num] || [];
+            if (!text && imgs.length === 0) {
+              showToast('请写回复或配图');
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = '发送中…';
+            try {
+              const data = await callTeacherApi({
+                action: 'reply',
+                issueNumber: num,
+                text,
+                images: imgs.map(i => i.dataUrl),
+                closeAfter: Boolean(closeChk && closeChk.checked),
+              });
+              const target = qaItems.find(x => x.number === num);
+              if (target) {
+                if (!target.replies) target.replies = [];
+                target.replies.push(data.reply);
+                if (data.closed) target.status = 'solved';
+              }
+              delete replyDraftImages[num];
+              renderQaList();
+              showToast(data.closed ? '已回复并标为已解决 ✓' : '回复已发送 ✓');
+            } catch (err) {
+              showToast(err.message || '发送失败');
+            } finally {
+              btn.disabled = false;
+              btn.textContent = '发送回复';
+            }
+          });
+        });
+
+        qaList.querySelectorAll('[data-t-status]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const num = Number(btn.dataset.tStatus);
+            const nextState = btn.dataset.nextState;
+            btn.disabled = true;
+            try {
+              const data = await callTeacherApi({ action: 'status', issueNumber: num, state: nextState });
+              const target = qaItems.find(x => x.number === num);
+              if (target) target.status = data.status;
+              renderQaList();
+              showToast(data.status === 'solved' ? '已标记为已解决' : '已重新打开');
+            } catch (err) {
+              showToast(err.message || '操作失败');
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        });
+
+        qaList.querySelectorAll('[data-t-del]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const num = Number(btn.dataset.tDel);
+            if (!window.confirm(`确定删除 / 移出问题 #${num} 吗？`)) return;
+            btn.disabled = true;
+            try {
+              const data = await callTeacherApi({ action: 'delete', issueNumber: num });
+              qaItems = qaItems.filter(x => x.number !== num);
+              renderQaList();
+              showToast(data.mode === 'deleted' ? '已永久删除' : '已关闭并从列表移出');
+            } catch (err) {
+              showToast(err.message || '删除失败');
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        });
+      }
     }
 
     async function loadQuestions(silent = false) {
