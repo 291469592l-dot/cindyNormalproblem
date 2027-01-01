@@ -40,7 +40,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
 
-  const token = process.env.GITHUB_TOKEN;
+  const token = (process.env.GITHUB_TOKEN || '').trim();
   if (!token) {
     return res.status(503).json({
       ok: false,
@@ -135,10 +135,21 @@ module.exports = async function handler(req, res) {
 
     if (!ghRes.ok) {
       const errData = await ghRes.json().catch(() => ({}));
-      const msg = ghRes.status === 401 || ghRes.status === 403
-        ? 'GitHub Token 权限不足或已过期，请检查 Vercel 环境变量'
-        : (errData.message || '提交到 GitHub Issues 失败');
-      return res.status(502).json({ ok: false, error: msg });
+      const ghMsg = errData.message || '';
+      let msg;
+      if (ghRes.status === 401) {
+        msg = `GitHub 拒绝认证 (401)：${ghMsg || 'Token 无效或已过期'}`;
+      } else if (ghRes.status === 403) {
+        msg = `GitHub 拒绝写入 (403)：${ghMsg || 'Token 缺少权限'}`;
+      } else {
+        msg = `GitHub 错误 (${ghRes.status})：${ghMsg || '提交失败'}`;
+      }
+      return res.status(502).json({
+        ok: false,
+        ghStatus: ghRes.status,
+        ghMessage: ghMsg,
+        error: msg,
+      });
     }
 
     const issue = await ghRes.json();
