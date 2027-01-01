@@ -9,8 +9,8 @@
       --bg: #f8f7f4;
       --surface: #ffffff;
       --surface-soft: #f3f1ec;
-      --border: #eae7e0;
-      --border-hover: #d3cec4;
+      --border: #e9e5dc;
+      --border-hover: #d1cbc0;
       --ink: #18181b;
       --ink-2: #52525b;
       --ink-3: #8c8c96;
@@ -27,15 +27,16 @@
       --phy-bg: #f0f9ff;
       --phy-dot: #0284c7;
 
+      /* Dynamic heatmap palette (overridden by data-hm-subject) */
       --hm-0: #efede7;
       --hm-1: #d1fae5;
       --hm-2: #6ee7b7;
       --hm-3: #10b981;
       --hm-4: #047857;
 
-      --radius: 18px;
-      --shadow: 0 2px 10px rgba(24, 24, 27, 0.035), 0 1px 2px rgba(24, 24, 27, 0.03);
-      --shadow-hover: 0 14px 30px rgba(24, 24, 27, 0.08), 0 2px 6px rgba(24, 24, 27, 0.03);
+      --radius: 20px;
+      --shadow: 0 2px 10px rgba(24, 24, 27, 0.032), 0 1px 2px rgba(24, 24, 27, 0.025);
+      --shadow-hover: 0 16px 34px rgba(24, 24, 27, 0.085), 0 3px 8px rgba(24, 24, 27, 0.03);
     }
 
     * {
@@ -44,56 +45,176 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(251, 191, 36, 0.06), transparent 38%),
-        radial-gradient(circle at 88% 0%, rgba(56, 189, 248, 0.07), transparent 40%),
-        var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 0%, rgba(251, 191, 36, 0.07), transparent 36%),
+        radial-gradient(circle at 90% 2%, rgba(56, 189, 248, 0.075), transparent 38%),
+        radial-gradient(rgba(24, 24, 27, 0.045) 1px, transparent 1px);
+      background-size: auto, auto, 24px 24px;
       color: var(--ink);
       min-height: 100vh;
-      padding: 52px 22px 84px;
+      padding: 40px 22px 88px;
       -webkit-font-smoothing: antialiased;
     }
 
     .wrap {
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
-    /* Header */
+    /* ================= Hero / Header ================= */
     header {
       display: flex;
-      align-items: flex-end;
+      align-items: flex-start;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 20px;
-      margin-bottom: 30px;
+      gap: 18px;
+      margin-bottom: 22px;
     }
 
     .brand h1 {
-      font-size: clamp(1.65rem, 3.2vw, 2.05rem);
+      font-size: clamp(1.7rem, 3.3vw, 2.15rem);
       font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
+      letter-spacing: -0.028em;
+      line-height: 1.18;
       color: var(--ink);
     }
 
-    .brand p {
-      margin-top: 8px;
-      font-size: 0.92rem;
+    .pulse-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 0.84rem;
       color: var(--ink-3);
-      letter-spacing: 0.02em;
     }
 
-    /* Subject Filter Pills */
+    .goal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .goal-pill.done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #047857;
+    }
+
+    .goal-bar {
+      width: 52px;
+      height: 5px;
+      border-radius: 999px;
+      background: #e7e5e0;
+      overflow: hidden;
+    }
+
+    .goal-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #10b981;
+      transition: width 0.35s ease;
+    }
+
+    .reply-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #047857;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .reply-alert:hover {
+      transform: translateY(-1px);
+      background: #d1fae5;
+    }
+
+    .reply-alert.hidden { display: none; }
+
+    /* Top Jump Nav */
+    .quick-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+      background: rgba(24, 24, 27, 0.05);
+    }
+
+    .nav-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-badge.hidden { display: none; }
+
+    /* ================= Toolbar (Filter + Random) ================= */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
     .filters {
       display: inline-flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       background: rgba(255, 255, 255, 0.72);
       border: 1px solid var(--border);
-      padding: 5px;
+      padding: 4px;
       border-radius: 999px;
       backdrop-filter: blur(8px);
     }
@@ -102,15 +223,15 @@
       border: none;
       background: transparent;
       color: var(--ink-2);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.16s ease;
+      transition: all 0.15s ease;
       white-space: nowrap;
     }
 
@@ -125,9 +246,32 @@
     }
 
     .filter-count {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      opacity: 0.65;
+      opacity: 0.62;
+    }
+
+    .random-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, 0.03);
+    }
+
+    .random-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--ink);
+      background: var(--surface);
+      transform: translateY(-1px);
     }
 
     .dot {
@@ -142,16 +286,16 @@
     .dot.physics { background: var(--phy-dot); }
     .dot.other { background: #71717a; }
 
-    /* Cards Grid */
+    /* ================= Cards Grid ================= */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 18px;
     }
 
-    @media (max-width: 680px) {
-      body { padding: 34px 16px 64px; }
-      header { margin-bottom: 24px; }
+    @media (max-width: 700px) {
+      body { padding: 28px 15px 68px; }
+      header { margin-bottom: 18px; }
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -159,111 +303,179 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: 192px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px 24px 18px;
+      overflow: hidden;
       box-shadow: var(--shadow);
       text-decoration: none;
       color: inherit;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.2s ease,
-                  border-color 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  border-color 0.22s ease;
     }
 
     .card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       border-color: var(--border-hover);
       box-shadow: var(--shadow-hover);
     }
 
-    .card-top {
+    .card-thumb {
+      position: relative;
+      height: 118px;
+      border-bottom: 1px solid #f2efe9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-thumb.core {
+      background: linear-gradient(135deg, #fff5f6 0%, #faf8f4 100%);
+    }
+
+    .card-thumb.m2 {
+      background: linear-gradient(135deg, #fff9ec 0%, #faf8f4 100%);
+    }
+
+    .card-thumb.physics {
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+    }
+
+    .card-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card:hover .card-thumb svg {
+      transform: scale(1.035);
+    }
+
+    .thumb-badges {
+      position: absolute;
+      top: 11px;
+      left: 12px;
+      right: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 15px;
+      pointer-events: none;
     }
 
     .subject-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 4px 11px;
+      padding: 3px 10px;
       border-radius: 999px;
+      backdrop-filter: blur(6px);
     }
 
-    .subject-chip.core { background: var(--core-bg); color: var(--core-fg); }
-    .subject-chip.m2 { background: var(--m2-bg); color: var(--m2-fg); }
-    .subject-chip.physics { background: var(--phy-bg); color: var(--phy-fg); }
+    .subject-chip.core { background: rgba(255, 241, 242, 0.92); color: var(--core-fg); }
+    .subject-chip.m2 { background: rgba(255, 251, 235, 0.92); color: var(--m2-fg); }
+    .subject-chip.physics { background: rgba(240, 249, 255, 0.92); color: var(--phy-fg); }
     .subject-chip.other { background: #f4f4f5; color: #52525b; }
 
-    .date {
-      font-size: 0.76rem;
+    .date-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
       color: var(--ink-3);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 2px 8px;
+      border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
 
-    .card-title-row {
+    .card-body {
+      padding: 16px 20px 14px;
       display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .icon-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .icon-box.core { background: var(--core-bg); color: var(--core-fg); }
-    .icon-box.m2 { background: var(--m2-bg); color: var(--m2-fg); }
-    .icon-box.physics { background: var(--phy-bg); color: var(--phy-fg); }
-
-    .icon-box svg {
-      width: 19px;
-      height: 19px;
+      flex-direction: column;
+      flex: 1;
     }
 
     .card h2 {
       font-size: 1.12rem;
-      font-weight: 700;
-      line-height: 1.38;
-      letter-spacing: -0.01em;
+      font-weight: 750;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
       color: var(--ink);
     }
 
     .card p {
-      margin-top: 8px;
-      font-size: 0.87rem;
+      margin-top: 6px;
+      font-size: 0.86rem;
       line-height: 1.55;
       color: var(--ink-2);
+      flex: 1;
+    }
+
+    .card-meta-strip {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 0.74rem;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .open-q-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
     }
 
     .card-foot {
-      margin-top: 18px;
-      padding-top: 13px;
-      border-top: 1px solid #f1efe9;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid #f2efe9;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.78rem;
+      gap: 8px;
+    }
+
+    .mastery-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
       color: var(--ink-3);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mastery-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--ink);
+    }
+
+    .mastery-btn.review {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
+    }
+
+    .mastery-btn.done {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #047857;
     }
 
     .arrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--ink-2);
       transition: transform 0.2s ease, color 0.2s ease;
@@ -280,19 +492,20 @@
       padding: 44px 20px;
       color: var(--ink-3);
       font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.65);
       border: 1px dashed var(--border-hover);
       border-radius: var(--radius);
     }
 
-    /* ================= Ask / Q&A Section ================= */
-    .qa-section {
-      margin-top: 48px;
-      padding-top: 32px;
+    /* ================= Section Divider ================= */
+    .section-block {
+      margin-top: 52px;
+      padding-top: 34px;
       border-top: 1px solid var(--border);
+      scroll-margin-top: 24px;
     }
 
-    .qa-head {
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -301,12 +514,55 @@
       margin-bottom: 16px;
     }
 
-    .qa-head h2 {
+    .section-head h2 {
       font-size: 1.24rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--ink-2);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .ghost-btn.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .ghost-btn.primary:hover {
+      background: #27272a;
+    }
+
+    .ghost-btn.danger:hover {
+      border-color: #fca5a5;
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    /* ================= Q&A Section ================= */
     .qa-composer {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -314,6 +570,7 @@
       padding: 16px 18px 14px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .qa-composer textarea {
@@ -335,6 +592,12 @@
     .qa-composer textarea:focus {
       border-color: var(--ink);
       background: var(--surface);
+    }
+
+    .qa-composer.dragover {
+      border-color: var(--ink);
+      background: #fdfcfa;
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
     }
 
     .qa-composer-bar {
@@ -359,7 +622,7 @@
       background: var(--bg);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       padding: 6px 10px;
       border-radius: 999px;
       outline: none;
@@ -372,7 +635,7 @@
     }
 
     .qa-pass-input {
-      width: 128px;
+      width: 126px;
       display: none;
     }
 
@@ -383,12 +646,6 @@
       left: -9999px;
       opacity: 0;
       pointer-events: none;
-    }
-
-    .qa-submit-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .qa-preview-strip {
@@ -446,80 +703,6 @@
       color: #fff;
     }
 
-    .qa-composer.dragover {
-      border-color: var(--ink);
-      background: #fdfcfa;
-      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
-    }
-
-    .qa-images {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .qa-img-thumb {
-      width: 112px;
-      height: 92px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      padding: 0;
-      cursor: zoom-in;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-
-    .qa-img-thumb:hover {
-      transform: scale(1.02);
-      border-color: var(--border-hover);
-    }
-
-    .qa-img-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 1100;
-      background: rgba(24, 24, 27, 0.86);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      cursor: zoom-out;
-    }
-
-    .lightbox.open { display: flex; }
-
-    .lightbox img {
-      max-width: min(96vw, 1100px);
-      max-height: 92vh;
-      border-radius: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      background: #fff;
-    }
-
-    .lightbox-close {
-      position: fixed;
-      top: 16px;
-      right: 18px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
-      font-size: 22px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
     .qa-hint {
       margin-top: 8px;
       font-size: 0.76rem;
@@ -542,7 +725,7 @@
     .qa-tabs {
       display: inline-flex;
       gap: 4px;
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid var(--border);
       padding: 4px;
       border-radius: 999px;
@@ -558,6 +741,7 @@
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.14s ease;
+      font-family: inherit;
     }
 
     .qa-tab.active {
@@ -601,18 +785,11 @@
       border-radius: 999px;
     }
 
-    .qa-status.open {
-      background: #fef3c7;
-      color: #b45309;
-    }
-
-    .qa-status.solved {
-      background: #dcfce7;
-      color: #15803d;
-    }
+    .qa-status.open { background: #fef3c7; color: #b45309; }
+    .qa-status.solved { background: #dcfce7; color: #15803d; }
 
     .qa-prob-tag {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--ink-2);
       background: var(--surface-soft);
       padding: 2px 9px;
@@ -647,6 +824,37 @@
       word-break: break-word;
     }
 
+    .qa-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .qa-img-thumb {
+      width: 116px;
+      height: 94px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      padding: 0;
+      cursor: zoom-in;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .qa-img-thumb:hover {
+      transform: scale(1.02);
+      border-color: var(--border-hover);
+    }
+
+    .qa-img-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .qa-replies {
       margin-top: 12px;
       padding-top: 11px;
@@ -656,10 +864,10 @@
     }
 
     .qa-reply {
-      background: #f4f7f5;
-      border: 1px solid #e2ece5;
+      background: #f4f8f5;
+      border: 1px solid #dfece3;
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 10px 12px;
     }
 
     .qa-reply-head {
@@ -667,7 +875,7 @@
       align-items: center;
       justify-content: space-between;
       font-size: 0.74rem;
-      color: #15803d;
+      color: #047857;
       font-weight: 700;
       margin-bottom: 3px;
     }
@@ -697,104 +905,96 @@
     }
 
     /* ================= Study Log Section ================= */
-    .log-section {
-      margin-top: 48px;
-      padding-top: 32px;
-      border-top: 1px solid var(--border);
-    }
-
-    .log-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .log-head h2 {
-      font-size: 1.24rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .log-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .ghost-btn {
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.8);
-      color: var(--ink-2);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .ghost-btn:hover {
-      border-color: var(--border-hover);
-      color: var(--ink);
-      background: var(--surface);
-    }
-
-    .ghost-btn.primary {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
-    }
-
-    .ghost-btn.primary:hover {
-      background: #27272a;
-    }
-
-    .ghost-btn.danger:hover {
-      border-color: #fca5a5;
-      color: #b91c1c;
-      background: #fef2f2;
-    }
-
-    /* Stat tiles */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     @media (max-width: 680px) {
-      .stats-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 15px 17px;
       box-shadow: var(--shadow);
     }
 
     .stat-label {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--ink-3);
       font-weight: 600;
     }
 
     .stat-value {
       margin-top: 5px;
-      font-size: 1.25rem;
+      font-size: 1.24rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
     }
+
+    /* Subject ratio bar */
+    .ratio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .ratio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+    }
+
+    .ratio-title {
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .ratio-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ratio-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #efede7;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .ratio-seg {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .ratio-seg.physics { background: var(--phy-dot); }
+    .ratio-seg.core { background: var(--core-dot); }
+    .ratio-seg.m2 { background: var(--m2-dot); }
 
     /* Manual add drawer */
     .manual-drawer {
@@ -802,7 +1002,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px 18px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow);
       display: grid;
       grid-template-columns: 140px 120px minmax(0, 1fr) 92px;
@@ -813,12 +1013,8 @@
     .manual-drawer.hidden { display: none; }
 
     @media (max-width: 720px) {
-      .manual-drawer {
-        grid-template-columns: 1fr 1fr;
-      }
-      .manual-drawer .full-span {
-        grid-column: 1 / -1;
-      }
+      .manual-drawer { grid-template-columns: 1fr 1fr; }
+      .manual-drawer .full-span { grid-column: 1 / -1; }
     }
 
     .field label {
@@ -875,9 +1071,63 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px 22px 16px;
+      padding: 18px 22px 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .hm-card[data-hm-subject="physics"] {
+      --hm-1: #bae6fd; --hm-2: #38bdf8; --hm-3: #0284c7; --hm-4: #075985;
+    }
+
+    .hm-card[data-hm-subject="core"] {
+      --hm-1: #fecdd3; --hm-2: #fb7185; --hm-3: #e11d48; --hm-4: #9f1239;
+    }
+
+    .hm-card[data-hm-subject="m2"] {
+      --hm-1: #fde68a; --hm-2: #fbbf24; --hm-3: #d97706; --hm-4: #92400e;
+    }
+
+    .hm-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hm-top-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .hm-subj-switch {
+      display: inline-flex;
+      gap: 3px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .hm-subj-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .hm-subj-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(24, 24, 27, 0.08);
     }
 
     .hm-scroll {
@@ -906,10 +1156,7 @@
       height: 16px;
     }
 
-    .hm-months span {
-      white-space: nowrap;
-      overflow: visible;
-    }
+    .hm-months span { white-space: nowrap; overflow: visible; }
 
     .hm-weekdays {
       grid-column: 1;
@@ -960,18 +1207,9 @@
       pointer-events: none;
     }
 
-    .hm-cell:not(.future):hover {
-      transform: scale(1.18);
-    }
-
-    .hm-cell.today {
-      box-shadow: inset 0 0 0 1.5px rgba(24, 24, 27, 0.35);
-    }
-
-    .hm-cell.selected {
-      outline: 2px solid var(--ink);
-      outline-offset: 1px;
-    }
+    .hm-cell:not(.future):hover { transform: scale(1.18); }
+    .hm-cell.today { box-shadow: inset 0 0 0 1.5px rgba(24, 24, 27, 0.35); }
+    .hm-cell.selected { outline: 2px solid var(--ink); outline-offset: 1px; }
 
     .hm-foot {
       margin-top: 12px;
@@ -997,7 +1235,6 @@
       display: inline-block;
     }
 
-    /* Tooltip */
     .hm-tooltip {
       position: fixed;
       z-index: 999;
@@ -1035,24 +1272,15 @@
       flex-wrap: wrap;
     }
 
-    .notebook-bar h3 {
-      font-size: 0.96rem;
-      font-weight: 700;
-    }
+    .notebook-bar h3 { font-size: 0.96rem; font-weight: 700; }
 
     .day-block {
       padding: 14px 0;
       border-top: 1px solid #f1efe9;
     }
 
-    .day-block:first-child {
-      padding-top: 4px;
-      border-top: none;
-    }
-
-    .day-block:last-child {
-      padding-bottom: 2px;
-    }
+    .day-block:first-child { padding-top: 4px; border-top: none; }
+    .day-block:last-child { padding-bottom: 2px; }
 
     .day-head {
       display: flex;
@@ -1097,9 +1325,7 @@
       transition: background 0.14s ease;
     }
 
-    .entry-row:hover {
-      background: var(--bg);
-    }
+    .entry-row:hover { background: var(--bg); }
 
     .entry-left {
       display: flex;
@@ -1118,9 +1344,7 @@
       text-overflow: ellipsis;
     }
 
-    a.entry-title:hover {
-      text-decoration: underline;
-    }
+    a.entry-title:hover { text-decoration: underline; }
 
     .entry-meta {
       font-size: 0.74rem;
@@ -1136,11 +1360,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .entry-dur {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--ink-2);
-    }
+    .entry-dur { font-size: 0.82rem; font-weight: 600; color: var(--ink-2); }
 
     .entry-del {
       border: none;
@@ -1156,23 +1376,11 @@
     }
 
     .entry-row:hover .entry-del,
-    .entry-del:focus {
-      opacity: 1;
-    }
+    .entry-del:focus { opacity: 1; }
+    .entry-del:hover { color: #b91c1c; background: #fee2e2; }
+    @media (hover: none) { .entry-del { opacity: 0.6; } }
 
-    .entry-del:hover {
-      color: #b91c1c;
-      background: #fee2e2;
-    }
-
-    @media (hover: none) {
-      .entry-del { opacity: 0.6; }
-    }
-
-    .day-note-wrap {
-      margin-top: 8px;
-      padding-left: 10px;
-    }
+    .day-note-wrap { margin-top: 8px; padding-left: 10px; }
 
     .day-note {
       width: 100%;
@@ -1187,20 +1395,52 @@
       transition: border-color 0.15s ease;
     }
 
-    .day-note::placeholder {
-      color: #b4b4bc;
-    }
-
-    .day-note:hover,
-    .day-note:focus {
-      border-bottom-color: var(--border-hover);
-    }
+    .day-note::placeholder { color: #b4b4bc; }
+    .day-note:hover, .day-note:focus { border-bottom-color: var(--border-hover); }
 
     .log-empty {
       text-align: center;
       padding: 28px 14px;
       color: var(--ink-3);
       font-size: 0.86rem;
+    }
+
+    /* Lightbox & Toast */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(24, 24, 27, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: min(96vw, 1100px);
+      max-height: 92vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      background: #fff;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
     }
 
     .toast {
@@ -1231,19 +1471,37 @@
     <header>
       <div class="brand">
         <h1>Cindy 的日常问题库</h1>
-        <p>物理 · 数学 Core · M2</p>
+        <div class="pulse-row">
+          <span>物理 · 数学 Core · M2</span>
+          <span class="goal-pill" id="goalPill">
+            <span id="goalText">今日 0 / 25 分</span>
+            <span class="goal-bar"><span class="goal-bar-fill" id="goalFill"></span></span>
+          </span>
+          <a href="#qaSection" class="reply-alert hidden" id="replyAlert"></a>
+        </div>
       </div>
 
-      <div class="filters" id="filters" role="tablist" aria-label="按学科筛选"></div>
+      <nav class="quick-nav" aria-label="快速跳转">
+        <a class="nav-link" href="#librarySection">题库</a>
+        <a class="nav-link" href="#qaSection">提问 <span class="nav-badge hidden" id="navOpenBadge">0</span></a>
+        <a class="nav-link" href="#logSection">记录</a>
+      </nav>
     </header>
 
-    <main class="grid" id="grid"></main>
+    <!-- Problem Library -->
+    <div id="librarySection" style="scroll-margin-top:20px;">
+      <div class="toolbar">
+        <div class="filters" id="filters" role="tablist" aria-label="按学科筛选"></div>
+        <button type="button" class="random-btn" id="randomBtn" title="从待看或未懂的题里随机抽一篇">↻ 随机抽一题</button>
+      </div>
+      <main class="grid" id="grid"></main>
+    </div>
 
-    <!-- Q&A Section (Vercel + GitHub Issues) -->
-    <section class="qa-section" id="qaSection" aria-label="提问区">
-      <div class="qa-head">
+    <!-- Q&A Section -->
+    <section class="section-block" id="qaSection" aria-label="提问区">
+      <div class="section-head">
         <h2>提问区</h2>
-        <div class="log-actions">
+        <div class="section-actions">
           <button type="button" class="ghost-btn" id="qaCopyBtn">复制待解决</button>
           <button type="button" class="ghost-btn" id="qaRefreshBtn">刷新</button>
         </div>
@@ -1268,9 +1526,7 @@
             <button type="button" class="ghost-btn" id="qaAddImgBtn">📷 上传图片</button>
             <input type="password" class="qa-pass-input" id="qaPasscode" placeholder="提问口令" aria-label="提问口令" />
           </div>
-          <div class="qa-submit-group">
-            <button type="submit" class="ghost-btn primary" id="qaSendBtn">提交问题</button>
-          </div>
+          <button type="submit" class="ghost-btn primary" id="qaSendBtn">提交问题</button>
         </div>
         <div class="qa-hint" id="qaHint"></div>
       </form>
@@ -1289,10 +1545,10 @@
     </section>
 
     <!-- Study Heatmap & Logbook -->
-    <section class="log-section" aria-label="学习记录">
-      <div class="log-head">
+    <section class="section-block" id="logSection" aria-label="学习记录">
+      <div class="section-head">
         <h2>学习记录</h2>
-        <div class="log-actions">
+        <div class="section-actions">
           <button type="button" class="ghost-btn primary" id="toggleManualBtn">+ 补记</button>
           <button type="button" class="ghost-btn" id="exportBtn">备份</button>
           <button type="button" class="ghost-btn" id="importBtn">导入</button>
@@ -1318,6 +1574,14 @@
           <div class="stat-label">累计总时长</div>
           <div class="stat-value" id="statTotal">0 分钟</div>
         </div>
+      </div>
+
+      <div class="ratio-card" id="ratioCard">
+        <div class="ratio-head">
+          <span class="ratio-title">三科时长占比</span>
+          <div class="ratio-legend" id="ratioLegend"></div>
+        </div>
+        <div class="ratio-track" id="ratioTrack"></div>
       </div>
 
       <form class="manual-drawer hidden" id="manualForm">
@@ -1348,7 +1612,16 @@
         </div>
       </form>
 
-      <div class="hm-card">
+      <div class="hm-card" id="hmCard" data-hm-subject="all">
+        <div class="hm-top">
+          <span class="hm-top-title">学习热力图（近 20 周）</span>
+          <div class="hm-subj-switch" id="hmSubjSwitch">
+            <button type="button" class="hm-subj-btn active" data-hmsubj="all">全部</button>
+            <button type="button" class="hm-subj-btn" data-hmsubj="physics">物理</button>
+            <button type="button" class="hm-subj-btn" data-hmsubj="core">Core</button>
+            <button type="button" class="hm-subj-btn" data-hmsubj="m2">M2</button>
+          </div>
+        </div>
         <div class="hm-scroll" id="hmScroll">
           <div class="hm-grid-wrap">
             <div class="hm-months" id="hmMonths"></div>
@@ -1359,7 +1632,7 @@
           </div>
         </div>
         <div class="hm-foot">
-          <span id="hmHint">近 20 周 · 点格子筛选当天记录</span>
+          <span id="hmHint">点格子筛选当天记录</span>
           <div class="hm-legend">
             <span>少</span>
             <span class="hm-swatch" style="background:var(--hm-0);"></span>
@@ -1391,9 +1664,12 @@
 
   <script src="./study-tracker.js"></script>
   <script>
+    const DAILY_GOAL_MIN = 25;
+
     // 以后新增题目，只需往这个数组最前面加一条记录即可
     const PROBLEMS = [
       {
+        id: 'circumcentre',
         subject: 'core',
         subjectLabel: '数学 Core',
         date: '12-31',
@@ -1401,9 +1677,32 @@
         desc: '横距竖距互换速算，附双圆重合验证与 4 题演练。',
         tag: '手稿还原 · 避坑',
         href: './Circumcentre_%E7%9E%AA%E7%9C%BC%E6%B3%95%E5%AE%8C%E5%85%A8%E6%94%BB%E7%95%A5.html',
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 12l5.6-5.6"/><path d="M6.4 17.6l5.6-5.6"/></svg>',
+        thumb: `
+          <svg viewBox="0 0 360 118" fill="none" aria-hidden="true">
+            <g opacity="0.28" stroke="#cbd5e1" stroke-width="0.9">
+              <line x1="90" y1="0" x2="90" y2="118"/><line x1="150" y1="0" x2="150" y2="118"/>
+              <line x1="210" y1="0" x2="210" y2="118"/><line x1="270" y1="0" x2="270" y2="118"/>
+              <line x1="0" y1="36" x2="360" y2="36"/><line x1="0" y1="78" x2="360" y2="78"/>
+            </g>
+            <circle cx="182" cy="64" r="41" fill="rgba(225,29,72,0.04)" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <line x1="182" y1="64" x2="182" y2="28" stroke="#d97706" stroke-width="2.2"/>
+            <line x1="182" y1="28" x2="207" y2="28" stroke="#059669" stroke-width="2.2"/>
+            <line x1="182" y1="64" x2="146" y2="64" stroke="#d97706" stroke-width="2.2"/>
+            <line x1="146" y1="64" x2="146" y2="89" stroke="#059669" stroke-width="2.2"/>
+            <line x1="182" y1="64" x2="207" y2="28" stroke="#2563eb" stroke-width="1.8"/>
+            <line x1="182" y1="64" x2="146" y2="89" stroke="#7c3aed" stroke-width="1.8"/>
+            <circle cx="207" cy="28" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="146" cy="89" r="4.5" fill="#7c3aed" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="182" cy="64" r="5" fill="#e11d48" stroke="#fff" stroke-width="1.5"/>
+            <text x="171" y="49" fill="#b45309" font-size="9.5" font-weight="800" font-family="ui-monospace,monospace">6</text>
+            <text x="192" y="22" fill="#047857" font-size="9.5" font-weight="800" font-family="ui-monospace,monospace">4</text>
+            <text x="160" y="59" fill="#b45309" font-size="9.5" font-weight="800" font-family="ui-monospace,monospace">6</text>
+            <text x="134" y="80" fill="#047857" font-size="9.5" font-weight="800" font-family="ui-monospace,monospace">4</text>
+          </svg>
+        `,
       },
       {
+        id: 'sqrt-limit',
         subject: 'm2',
         subjectLabel: 'M2',
         date: '12-31',
@@ -1411,9 +1710,25 @@
         desc: '微积分 vs 高中几何直觉，锯齿趋近无穷大的可视化。',
         tag: '极限 · 积分',
         href: './sqrt_limit_comparison.html',
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4c-1.8 0-2.8 1.2-3.2 4l-1.6 8c-.4 2.8-1.4 4-3.2 4"/><path d="M6 12h12"/></svg>',
+        thumb: `
+          <svg viewBox="0 0 360 118" fill="none" aria-hidden="true">
+            <line x1="88" y1="96" x2="282" y2="96" stroke="#a8a29e" stroke-width="1.4"/>
+            <line x1="94" y1="22" x2="94" y2="100" stroke="#a8a29e" stroke-width="1.4"/>
+            <rect x="94" y="72" width="22" height="24" fill="rgba(217,119,6,0.18)" stroke="#f59e0b" stroke-width="0.9"/>
+            <rect x="116" y="61" width="22" height="35" fill="rgba(217,119,6,0.20)" stroke="#f59e0b" stroke-width="0.9"/>
+            <rect x="138" y="52" width="22" height="44" fill="rgba(217,119,6,0.22)" stroke="#f59e0b" stroke-width="0.9"/>
+            <rect x="160" y="45" width="22" height="51" fill="rgba(217,119,6,0.24)" stroke="#f59e0b" stroke-width="0.9"/>
+            <rect x="182" y="39" width="22" height="57" fill="rgba(217,119,6,0.26)" stroke="#f59e0b" stroke-width="0.9"/>
+            <rect x="204" y="34" width="22" height="62" fill="rgba(217,119,6,0.28)" stroke="#f59e0b" stroke-width="0.9"/>
+            <rect x="226" y="30" width="22" height="66" fill="rgba(217,119,6,0.30)" stroke="#f59e0b" stroke-width="0.9"/>
+            <rect x="248" y="26" width="22" height="70" fill="rgba(217,119,6,0.32)" stroke="#f59e0b" stroke-width="0.9"/>
+            <path d="M 94 96 Q 130 42 270 25" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="278" y="66" fill="#b45309" font-size="13" font-weight="800" font-family="Georgia,serif">2/3</text>
+          </svg>
+        `,
       },
       {
+        id: 'quick-check-8',
         subject: 'physics',
         subjectLabel: '物理',
         date: '12-30',
@@ -1421,9 +1736,33 @@
         desc: '5 步受力分解、释放测试滑块与 3 道概念快检。',
         tag: '静电力 · Quick Check 8',
         href: './QuickCheck8_%E9%9D%99%E7%94%B5%E5%8A%9B%E5%B9%B3%E8%A1%A1%E4%BA%A4%E4%BA%92%E6%BC%94%E7%A4%BA.html',
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13H11l-1 9 8.5-11H12l1-9z"/></svg>',
+        thumb: `
+          <svg viewBox="0 0 360 118" fill="none" aria-hidden="true">
+            <rect x="148" y="24" width="66" height="66" fill="rgba(2,132,199,0.03)" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <line x1="148" y1="90" x2="214" y2="24" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <line x1="148" y1="90" x2="148" y2="54" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="148" y1="90" x2="184" y2="90" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="148" y1="90" x2="177" y2="61" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="148" y1="90" x2="122" y2="112" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="148" cy="24" r="6.5" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+            <text x="148" y="27" text-anchor="middle" fill="#0284c7" font-size="7.5" font-weight="800">X</text>
+            <circle cx="214" cy="24" r="6.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+            <text x="214" y="27" text-anchor="middle" fill="#d97706" font-size="7.5" font-weight="800">Y</text>
+            <circle cx="214" cy="90" r="6.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+            <text x="214" y="93" text-anchor="middle" fill="#2563eb" font-size="7.5" font-weight="800">Z</text>
+            <circle cx="148" cy="90" r="7.5" fill="#fff" stroke="#e11d48" stroke-width="2.4"/>
+            <text x="148" y="93" text-anchor="middle" fill="#e11d48" font-size="8" font-weight="800">P</text>
+          </svg>
+        `,
       },
     ];
+
+    const FALLBACK_THUMB = `
+      <svg viewBox="0 0 360 118" fill="none" aria-hidden="true">
+        <circle cx="180" cy="59" r="30" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <circle cx="180" cy="59" r="5" fill="#52525b"/>
+      </svg>
+    `;
 
     const SUBJECTS = [
       { key: 'all', label: '全部' },
@@ -1438,9 +1777,41 @@
       m2: 'M2',
     };
 
+    const MASTERY_CYCLE = { new: 'review', review: 'done', done: 'new' };
+    const MASTERY_LABEL = { new: '未看', review: '再看', done: '✓ 已懂' };
+
+    const T = window.CindyTracker;
     const filtersEl = document.getElementById('filters');
     const gridEl = document.getElementById('grid');
+    const randomBtn = document.getElementById('randomBtn');
+    const goalPill = document.getElementById('goalPill');
+    const goalText = document.getElementById('goalText');
+    const goalFill = document.getElementById('goalFill');
+    const replyAlert = document.getElementById('replyAlert');
+    const navOpenBadge = document.getElementById('navOpenBadge');
+    const toastEl = document.getElementById('toast');
+
     let activeKey = 'all';
+    let hmSubject = 'all';
+    let selectedDate = null;
+    let toastTimer = null;
+    let qaItems = [];
+    let qaFilter = 'all';
+    let qaApiAvailable = true;
+    let qaPendingImages = [];
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[ch]));
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+    }
 
     function renderFilters() {
       filtersEl.innerHTML = '';
@@ -1448,7 +1819,6 @@
         const count = s.key === 'all'
           ? PROBLEMS.length
           : PROBLEMS.filter(p => p.subject === s.key).length;
-
         const btn = document.createElement('button');
         btn.className = `filter-btn ${activeKey === s.key ? 'active' : ''}`;
         btn.type = 'button';
@@ -1467,6 +1837,7 @@
     }
 
     function renderGrid() {
+      const data = T ? T.load() : { days: {}, mastery: {} };
       const list = activeKey === 'all'
         ? PROBLEMS
         : PROBLEMS.filter(p => p.subject === activeKey);
@@ -1476,36 +1847,70 @@
         return;
       }
 
-      gridEl.innerHTML = list.map(p => `
-        <a class="card" href="${p.href}">
-          <div>
-            <div class="card-top">
-              <span class="subject-chip ${p.subject}">
-                <span class="dot ${p.subject}"></span>
-                ${p.subjectLabel}
-              </span>
-              <span class="date">${p.date}</span>
-            </div>
-            <div class="card-title-row">
-              <span class="icon-box ${p.subject}" aria-hidden="true">${p.icon}</span>
-              <div>
-                <h2>${p.title}</h2>
-                <p>${p.desc}</p>
+      gridEl.innerHTML = list.map(p => {
+        const mastery = T && T.getMastery ? T.getMastery(p.id, data) : 'new';
+        const pStats = T && T.getProblemStats ? T.getProblemStats(p.id, data) : { totalSec: 0, visits: 0 };
+        const openQCount = qaItems.filter(q => q.status === 'open' && q.problemTitle === p.title).length;
+        const metaParts = [p.tag];
+        if (pStats.totalSec > 0 && T) {
+          metaParts.push(`已看 ${T.formatDuration(pStats.totalSec, true)}`);
+        }
+
+        return `
+          <a class="card" href="${p.href}">
+            <div class="card-thumb ${p.subject}">
+              ${p.thumb || FALLBACK_THUMB}
+              <div class="thumb-badges">
+                <span class="subject-chip ${p.subject}">
+                  <span class="dot ${p.subject}"></span>
+                  ${p.subjectLabel}
+                </span>
+                <span class="date-pill">${p.date}</span>
               </div>
             </div>
-          </div>
-          <div class="card-foot">
-            <span>${p.tag}</span>
-            <span class="arrow">打开 →</span>
-          </div>
-        </a>
-      `).join('');
+            <div class="card-body">
+              <h2>${p.title}</h2>
+              <p>${p.desc}</p>
+              <div class="card-meta-strip">
+                <span>${esc(metaParts.join(' · '))}</span>
+                ${openQCount > 0 ? `<span class="open-q-tag">${openQCount} 待解答</span>` : ''}
+              </div>
+              <div class="card-foot">
+                <button type="button" class="mastery-btn ${mastery}" data-mastery-id="${esc(p.id)}" title="点击切换掌握状态：未看 → 再看 → 已懂">
+                  ${MASTERY_LABEL[mastery]}
+                </button>
+                <span class="arrow">打开 →</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      gridEl.querySelectorAll('[data-mastery-id]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!T || !T.setMastery) return;
+          const id = btn.dataset.masteryId;
+          const next = MASTERY_CYCLE[T.getMastery(id)] || 'review';
+          T.setMastery(id, next);
+          renderGrid();
+          showToast(next === 'done' ? '已标记为「已懂」✓' : (next === 'review' ? '已加入「再看」' : '已重置为「未看」'));
+        });
+      });
     }
 
-    // ================= Study Heatmap & Logbook =================
-    const T = window.CindyTracker;
+    randomBtn.addEventListener('click', () => {
+      const data = T ? T.load() : { days: {}, mastery: {} };
+      const pool = PROBLEMS.filter(p => (T ? T.getMastery(p.id, data) : 'new') !== 'done');
+      const candidates = pool.length > 0 ? pool : PROBLEMS;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      if (!picked) return;
+      showToast(`抽中：${picked.title}`);
+      setTimeout(() => { window.location.href = picked.href; }, 380);
+    });
 
-    // ================= Q&A Section (Vercel + GitHub Issues) =================
+    // ================= Q&A Section =================
     const qaForm = document.getElementById('qaForm');
     const qaText = document.getElementById('qaText');
     const qaPreviewStrip = document.getElementById('qaPreviewStrip');
@@ -1528,11 +1933,6 @@
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxClose = document.getElementById('lightboxClose');
 
-    let qaItems = [];
-    let qaFilter = 'all';
-    let qaApiAvailable = true;
-    let qaPendingImages = [];
-
     function openLightbox(src) {
       lightboxImg.src = src;
       lightbox.classList.add('open');
@@ -1549,6 +1949,21 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
     });
+
+    PROBLEMS.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.title;
+      opt.dataset.subject = p.subject;
+      opt.textContent = `关联：${p.title}`;
+      qaProblem.appendChild(opt);
+    });
+
+    qaProblem.addEventListener('change', () => {
+      const sel = qaProblem.options[qaProblem.selectedIndex];
+      if (sel && sel.dataset && sel.dataset.subject) qaSubject.value = sel.dataset.subject;
+    });
+
+    if (T && T.getSavedPasscode) qaPasscode.value = T.getSavedPasscode();
 
     function renderQaPreviews() {
       qaPreviewStrip.innerHTML = '';
@@ -1619,42 +2034,14 @@
       if (files.length > 0) await addQaFiles(files);
     });
     ['dragenter', 'dragover'].forEach(ev => {
-      qaForm.addEventListener(ev, e => {
-        e.preventDefault();
-        qaForm.classList.add('dragover');
-      });
+      qaForm.addEventListener(ev, e => { e.preventDefault(); qaForm.classList.add('dragover'); });
     });
     ['dragleave', 'drop'].forEach(ev => {
-      qaForm.addEventListener(ev, e => {
-        e.preventDefault();
-        qaForm.classList.remove('dragover');
-      });
+      qaForm.addEventListener(ev, e => { e.preventDefault(); qaForm.classList.remove('dragover'); });
     });
     qaForm.addEventListener('drop', async e => {
-      if (e.dataTransfer && e.dataTransfer.files) {
-        await addQaFiles(e.dataTransfer.files);
-      }
+      if (e.dataTransfer && e.dataTransfer.files) await addQaFiles(e.dataTransfer.files);
     });
-
-    // Populate problem dropdown from PROBLEMS
-    PROBLEMS.forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p.title;
-      opt.dataset.subject = p.subject;
-      opt.textContent = `关联：${p.title}`;
-      qaProblem.appendChild(opt);
-    });
-
-    qaProblem.addEventListener('change', () => {
-      const sel = qaProblem.options[qaProblem.selectedIndex];
-      if (sel && sel.dataset && sel.dataset.subject) {
-        qaSubject.value = sel.dataset.subject;
-      }
-    });
-
-    if (T && T.getSavedPasscode) {
-      qaPasscode.value = T.getSavedPasscode();
-    }
 
     function formatShortDateTime(iso) {
       if (!iso) return '';
@@ -1664,12 +2051,37 @@
       return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
+    function syncQaHeaderSignals() {
+      const openCount = qaItems.filter(q => q.status === 'open').length;
+      const repliedOpenCount = qaItems.filter(q => q.status === 'open' && q.replies && q.replies.length > 0).length;
+      const totalReplied = qaItems.filter(q => q.replies && q.replies.length > 0).length;
+
+      if (openCount > 0) {
+        navOpenBadge.textContent = String(openCount);
+        navOpenBadge.classList.remove('hidden');
+      } else {
+        navOpenBadge.classList.add('hidden');
+      }
+
+      if (repliedOpenCount > 0) {
+        replyAlert.textContent = `💬 老师已回复 ${repliedOpenCount} 条 →`;
+        replyAlert.classList.remove('hidden');
+      } else if (totalReplied > 0) {
+        replyAlert.textContent = `✓ 已解答 ${totalReplied} 条 →`;
+        replyAlert.classList.remove('hidden');
+      } else {
+        replyAlert.classList.add('hidden');
+      }
+    }
+
     function renderQaList() {
       const openCount = qaItems.filter(q => q.status === 'open').length;
       const solvedCount = qaItems.filter(q => q.status === 'solved').length;
       qaCountAll.textContent = String(qaItems.length);
       qaCountOpen.textContent = String(openCount);
       qaCountSolved.textContent = String(solvedCount);
+      syncQaHeaderSignals();
+      renderGrid();
 
       const list = qaFilter === 'all'
         ? qaItems
@@ -1681,7 +2093,7 @@
           return;
         }
         qaList.innerHTML = qaFilter === 'all'
-          ? '<div class="qa-empty">还没有提问记录，有不懂的随时在上面写下来吧。</div>'
+          ? '<div class="qa-empty">还没有提问记录，有不懂的随时在上面写下来或拍张照吧。</div>'
           : `<div class="qa-empty">暂时没有「${qaFilter === 'open' ? '待解决' : '已解决'}」的问题。</div>`;
         return;
       }
@@ -1758,11 +2170,9 @@
           return;
         }
         qaApiAvailable = true;
-        if (data.passcodeRequired) {
-          qaPasscode.classList.add('show');
-        }
+        if (data.passcodeRequired) qaPasscode.classList.add('show');
         if (!data.configured) {
-          qaHint.textContent = '提示：读取正常，但尚未在 Vercel 配置 GITHUB_TOKEN，暂无法提交新问题。';
+          qaHint.textContent = '提示：尚未在 Vercel 配置 GITHUB_TOKEN，暂无法提交新问题。';
           qaHint.className = 'qa-hint';
         }
         qaItems = Array.isArray(data.questions) ? data.questions : [];
@@ -1790,14 +2200,8 @@
       const opens = qaItems.filter(q => q.status === 'open');
       if (opens.length === 0) {
         const draft = qaText.value.trim();
-        if (!draft) {
-          showToast('没有待解决的问题');
-          return;
-        }
-        try {
-          await navigator.clipboard.writeText(draft);
-          showToast('已复制当前草稿');
-        } catch (_) {}
+        if (!draft) { showToast('没有待解决的问题'); return; }
+        try { await navigator.clipboard.writeText(draft); showToast('已复制当前草稿'); } catch (_) {}
         return;
       }
       const txt = opens.map((q, i) =>
@@ -1839,10 +2243,7 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
-          if (data.needPasscode) {
-            qaPasscode.classList.add('show');
-            qaPasscode.focus();
-          }
+          if (data.needPasscode) { qaPasscode.classList.add('show'); qaPasscode.focus(); }
           qaHint.textContent = data.error || '提交失败，可点「复制待解决」先发微信';
           qaHint.className = 'qa-hint err';
           return;
@@ -1871,10 +2272,16 @@
         qaSendBtn.disabled = false;
       }
     });
+
+    // ================= Study Heatmap & Logbook =================
     const statToday = document.getElementById('statToday');
     const statDays = document.getElementById('statDays');
     const statStreak = document.getElementById('statStreak');
     const statTotal = document.getElementById('statTotal');
+    const ratioLegend = document.getElementById('ratioLegend');
+    const ratioTrack = document.getElementById('ratioTrack');
+    const hmCard = document.getElementById('hmCard');
+    const hmSubjBtns = document.querySelectorAll('#hmSubjSwitch .hm-subj-btn');
     const hmScroll = document.getElementById('hmScroll');
     const hmMonths = document.getElementById('hmMonths');
     const hmWeeks = document.getElementById('hmWeeks');
@@ -1883,8 +2290,6 @@
     const notebookTitle = document.getElementById('notebookTitle');
     const notebookList = document.getElementById('notebookList');
     const showAllDaysBtn = document.getElementById('showAllDaysBtn');
-    const toastEl = document.getElementById('toast');
-
     const manualForm = document.getElementById('manualForm');
     const toggleManualBtn = document.getElementById('toggleManualBtn');
     const cancelManualBtn = document.getElementById('cancelManualBtn');
@@ -1895,21 +2300,6 @@
     const mNote = document.getElementById('mNote');
 
     const WEEKS_COUNT = 20;
-    let selectedDate = null;
-    let toastTimer = null;
-
-    function esc(str) {
-      return String(str || '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-      }[ch]));
-    }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
-    }
 
     function getLevel(sec) {
       const min = sec / 60;
@@ -1934,15 +2324,49 @@
       const stats = T.getStats(data);
       const todayKey = stats.todayKey;
 
+      // Update header daily goal pill
+      const todayMin = Math.floor(stats.todaySec / 60);
+      const pct = Math.min(100, Math.round((stats.todaySec / (DAILY_GOAL_MIN * 60)) * 100));
+      goalFill.style.width = `${pct}%`;
+      if (todayMin >= DAILY_GOAL_MIN) {
+        goalPill.classList.add('done');
+        goalText.textContent = `今日 ${todayMin} 分钟 · 达成 ✓`;
+      } else {
+        goalPill.classList.remove('done');
+        goalText.textContent = `今日 ${todayMin} / ${DAILY_GOAL_MIN} 分`;
+      }
+
       statToday.textContent = T.formatDuration(stats.todaySec, true);
       statDays.textContent = `${stats.activeDays} 天`;
       statStreak.textContent = `${stats.streak} 天`;
       statTotal.textContent = T.formatDuration(stats.totalSec, true);
 
+      // Subject ratio bar
+      const subTotals = T.getSubjectTotals ? T.getSubjectTotals(data) : { physics: 0, core: 0, m2: 0 };
+      const sumSub = subTotals.physics + subTotals.core + subTotals.m2;
+      if (sumSub > 0) {
+        const order = [
+          { key: 'physics', label: '物理' },
+          { key: 'core', label: 'Core' },
+          { key: 'm2', label: 'M2' },
+        ];
+        ratioTrack.innerHTML = order
+          .filter(o => subTotals[o.key] > 0)
+          .map(o => `<span class="ratio-seg ${o.key}" style="width:${(subTotals[o.key] / sumSub * 100).toFixed(1)}%"></span>`)
+          .join('');
+        ratioLegend.innerHTML = order
+          .map(o => `<span><i class="dot ${o.key}"></i>${o.label} ${Math.round(subTotals[o.key] / sumSub * 100)}%</span>`)
+          .join('');
+      } else {
+        ratioTrack.innerHTML = '';
+        ratioLegend.innerHTML = '<span>开始学习后自动统计</span>';
+      }
+
       // Render 20-week heatmap (Mon -> Sun)
+      hmCard.dataset.hmSubject = hmSubject;
       const now = new Date();
       now.setHours(12, 0, 0, 0);
-      const dow = (now.getDay() + 6) % 7; // Mon=0..Sun=6
+      const dow = (now.getDay() + 6) % 7;
       const thisMonday = new Date(now);
       thisMonday.setDate(now.getDate() - dow);
       const startMonday = new Date(thisMonday);
@@ -1981,16 +2405,20 @@
           }
 
           const dayObj = data.days[key];
-          const sec = dayObj ? (Number(dayObj.totalSec) || 0) : 0;
-          const itemCount = dayObj && dayObj.items ? Object.keys(dayObj.items).length : 0;
+          const sec = T.getDaySubjectSec ? T.getDaySubjectSec(dayObj, hmSubject) : (dayObj ? (Number(dayObj.totalSec) || 0) : 0);
+          const itemCount = dayObj && dayObj.items
+            ? Object.values(dayObj.items).filter(it => hmSubject === 'all' || it.subject === hmSubject).length
+            : 0;
+
           cell.dataset.level = String(getLevel(sec));
           cell.dataset.date = key;
           if (key === todayKey) cell.classList.add('today');
           if (selectedDate === key) cell.classList.add('selected');
 
+          const subjPrefix = hmSubject === 'all' ? '' : `${SUBJECT_LABEL_MAP[hmSubject]} · `;
           const tipText = sec > 0
-            ? `${key} · ${T.formatDuration(sec, true)} · ${itemCount} 项内容`
-            : `${key} · 暂无记录`;
+            ? `${key} · ${subjPrefix}${T.formatDuration(sec, true)} · ${itemCount} 项`
+            : `${key} · ${subjPrefix}暂无记录`;
 
           cell.addEventListener('mouseenter', e => {
             const rect = e.target.getBoundingClientRect();
@@ -2010,11 +2438,8 @@
         hmWeeks.appendChild(col);
       }
 
-      // Scroll heatmap to latest week on narrow screens
       requestAnimationFrame(() => {
-        if (hmScroll.scrollWidth > hmScroll.clientWidth) {
-          hmScroll.scrollLeft = hmScroll.scrollWidth;
-        }
+        if (hmScroll.scrollWidth > hmScroll.clientWidth) hmScroll.scrollLeft = hmScroll.scrollWidth;
       });
 
       // Render Notebook
@@ -2033,13 +2458,14 @@
       } else {
         notebookTitle.textContent = '记录本';
         showAllDaysBtn.classList.add('hidden');
-        hmHint.textContent = '近 20 周 · 点格子筛选当天记录';
+        hmHint.textContent = '点格子筛选当天记录';
       }
 
       if (dateKeys.length === 0) {
         notebookList.innerHTML = selectedDate
           ? `<div class="log-empty">${selectedDate} 还没有记录，可以点上方「+ 补记」添加。</div>`
           : `<div class="log-empty">还没有学习记录。打开上方任意题目会自动开始计时并点亮热力图。</div>`;
+        renderGrid();
         return;
       }
 
@@ -2099,19 +2525,22 @@
         };
         inp.addEventListener('change', saveNote);
         inp.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            inp.blur();
-          }
+          if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
         });
       });
+
+      renderGrid();
     }
 
-    // Wire buttons
-    showAllDaysBtn.addEventListener('click', () => {
-      selectedDate = null;
-      renderStudyLog();
+    hmSubjBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        hmSubject = btn.dataset.hmsubj;
+        hmSubjBtns.forEach(b => b.classList.toggle('active', b === btn));
+        renderStudyLog();
+      });
     });
+
+    showAllDaysBtn.addEventListener('click', () => { selectedDate = null; renderStudyLog(); });
 
     toggleManualBtn.addEventListener('click', () => {
       const opening = manualForm.classList.contains('hidden');
@@ -2179,7 +2608,6 @@
       }
     });
 
-    // Live sync when returning from another tab/page
     window.addEventListener('storage', e => {
       if (!T || e.key === T.STORAGE_KEY) renderStudyLog();
     });
@@ -2189,7 +2617,6 @@
     });
 
     renderFilters();
-    renderGrid();
     renderStudyLog();
     loadQuestions(true);
   </script>

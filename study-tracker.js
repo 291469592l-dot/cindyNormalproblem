@@ -22,18 +22,19 @@
     try {
       const obj = JSON.parse(str);
       if (obj && typeof obj === 'object' && obj.days && typeof obj.days === 'object') {
+        if (!obj.mastery || typeof obj.mastery !== 'object') obj.mastery = {};
         return obj;
       }
     } catch (_) {}
-    return { days: {} };
+    return { days: {}, mastery: {} };
   }
 
   function load() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      return raw ? safeParse(raw) : { days: {} };
+      return raw ? safeParse(raw) : { days: {}, mastery: {} };
     } catch (_) {
-      return { days: {} };
+      return { days: {}, mastery: {} };
     }
   }
 
@@ -155,7 +156,19 @@
 
   function mergeData(incoming) {
     const current = load();
-    if (!incoming || !incoming.days) return current;
+    if (!incoming || typeof incoming !== 'object') return current;
+    if (incoming.mastery && typeof incoming.mastery === 'object') {
+      if (!current.mastery) current.mastery = {};
+      Object.entries(incoming.mastery).forEach(([k, v]) => {
+        if (v === 'done' || v === 'review') {
+          current.mastery[k] = v;
+        }
+      });
+    }
+    if (!incoming.days) {
+      save(current);
+      return current;
+    }
     Object.entries(incoming.days).forEach(([dateKey, inDay]) => {
       if (!inDay || typeof inDay !== 'object') return;
       const curDay = ensureDay(current, dateKey);
@@ -197,11 +210,67 @@
     URL.revokeObjectURL(url);
   }
 
+  function getMastery(id, data = load()) {
+    const m = data.mastery && data.mastery[id];
+    if (m === 'done' || m === 'review') return m;
+    return 'new';
+  }
+
+  function setMastery(id, state) {
+    const data = load();
+    if (!data.mastery) data.mastery = {};
+    if (state === 'done' || state === 'review') {
+      data.mastery[id] = state;
+    } else {
+      delete data.mastery[id];
+    }
+    save(data);
+    return data;
+  }
+
+  function getProblemStats(id, data = load()) {
+    let totalSec = 0;
+    let visits = 0;
+    let lastDate = '';
+    Object.entries(data.days || {}).forEach(([dateKey, day]) => {
+      const it = day && day.items && day.items[id];
+      if (!it) return;
+      totalSec += Number(it.sec) || 0;
+      visits += Number(it.visits) || 0;
+      if (dateKey > lastDate) lastDate = dateKey;
+    });
+    return { totalSec, visits, lastDate };
+  }
+
+  function getSubjectTotals(data = load()) {
+    const totals = { physics: 0, core: 0, m2: 0 };
+    Object.values(data.days || {}).forEach(day => {
+      if (!day || !day.items) return;
+      Object.values(day.items).forEach(it => {
+        const s = Number(it.sec) || 0;
+        if (it.subject === 'physics' || it.subject === 'core' || it.subject === 'm2') {
+          totals[it.subject] += s;
+        }
+      });
+    });
+    return totals;
+  }
+
+  function getDaySubjectSec(day, subject) {
+    if (!day || !day.items) return 0;
+    if (!subject || subject === 'all') return Number(day.totalSec) || 0;
+    let sum = 0;
+    Object.values(day.items).forEach(it => {
+      if (it.subject === subject) sum += Number(it.sec) || 0;
+    });
+    return sum;
+  }
+
   function clearAll() {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch (_) {}
-    return { days: {} };
+    return { days: {}, mastery: {} };
   }
 
   function getStats(data = load()) {
@@ -302,6 +371,11 @@
     addManualEntry,
     setDayNote,
     deleteDayItem,
+    getMastery,
+    setMastery,
+    getProblemStats,
+    getSubjectTotals,
+    getDaySubjectSec,
     mergeData,
     exportJSON,
     clearAll,
@@ -454,6 +528,29 @@
       }
       .cindy-ask-btn:hover {
         color: #d97706;
+      }
+      .cindy-done-btn {
+        border: none;
+        background: transparent;
+        color: #71717a;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        transition: color 0.15s ease, transform 0.15s ease;
+      }
+      .cindy-done-btn:hover {
+        color: #059669;
+      }
+      .cindy-done-btn.is-done {
+        color: #059669;
+      }
+      .cindy-done-btn.pop {
+        transform: scale(1.16);
       }
       .cindy-ask-pop {
         position: fixed;
@@ -642,9 +739,26 @@
       <span class="cindy-trk-dot" aria-hidden="true"></span>
       <span class="cindy-trk-time" id="cindyTrkTime">00:00</span>
       <span class="cindy-trk-sep"></span>
+      <button type="button" class="cindy-done-btn" id="cindyDoneBtn" title="标记为已懂">○ 已懂</button>
+      <span class="cindy-trk-sep"></span>
       <button type="button" class="cindy-ask-btn" id="cindyAskToggle">? 提问</button>
     `;
     document.body.appendChild(pill);
+
+    const doneBtn = pill.querySelector('#cindyDoneBtn');
+    const syncDoneBtn = () => {
+      const done = getMastery(meta.id) === 'done';
+      doneBtn.textContent = done ? '✓ 已懂' : '○ 已懂';
+      doneBtn.classList.toggle('is-done', done);
+    };
+    syncDoneBtn();
+    doneBtn.addEventListener('click', () => {
+      const next = getMastery(meta.id) === 'done' ? 'new' : 'done';
+      setMastery(meta.id, next);
+      syncDoneBtn();
+      doneBtn.classList.add('pop');
+      setTimeout(() => doneBtn.classList.remove('pop'), 180);
+    });
 
     const pop = document.createElement('div');
     pop.className = 'cindy-ask-pop';
