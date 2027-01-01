@@ -391,6 +391,135 @@
       gap: 8px;
     }
 
+    .qa-preview-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .qa-preview-strip:empty { display: none; }
+
+    .qa-preview-item {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-hover);
+      background: var(--surface-soft);
+    }
+
+    .qa-preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .qa-preview-del {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 19px;
+      height: 19px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(24, 24, 27, 0.78);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .qa-preview-size {
+      position: absolute;
+      left: 3px;
+      bottom: 3px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(24, 24, 27, 0.68);
+      color: #fff;
+    }
+
+    .qa-composer.dragover {
+      border-color: var(--ink);
+      background: #fdfcfa;
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+    }
+
+    .qa-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .qa-img-thumb {
+      width: 112px;
+      height: 92px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      padding: 0;
+      cursor: zoom-in;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .qa-img-thumb:hover {
+      transform: scale(1.02);
+      border-color: var(--border-hover);
+    }
+
+    .qa-img-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(24, 24, 27, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: min(96vw, 1100px);
+      max-height: 92vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      background: #fff;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
     .qa-hint {
       margin-top: 8px;
       font-size: 0.76rem;
@@ -1121,7 +1250,9 @@
       </div>
 
       <form class="qa-composer" id="qaForm">
-        <textarea id="qaText" maxlength="1000" placeholder="哪道题卡住了？写下来随时问老师（请勿填写手机号、住址等隐私）…"></textarea>
+        <textarea id="qaText" maxlength="1000" placeholder="哪道题卡住了？可打字、拖拽或 Ctrl+V 贴图（只拍题目/草稿，勿含个人隐私）…"></textarea>
+        <div class="qa-preview-strip" id="qaPreviewStrip"></div>
+        <input type="file" id="qaFileInput" accept="image/*" multiple hidden />
         <input type="text" class="qa-hp" id="qaHp" tabindex="-1" autocomplete="off" />
         <div class="qa-composer-bar">
           <div class="qa-selects">
@@ -1134,6 +1265,7 @@
             <select id="qaProblem" aria-label="关联题目">
               <option value="">不关联具体题目</option>
             </select>
+            <button type="button" class="ghost-btn" id="qaAddImgBtn">📷 上传图片</button>
             <input type="password" class="qa-pass-input" id="qaPasscode" placeholder="提问口令" aria-label="提问口令" />
           </div>
           <div class="qa-submit-group">
@@ -1251,6 +1383,10 @@
   </div>
 
   <div class="hm-tooltip" id="hmTooltip"></div>
+  <div class="lightbox" id="lightbox" aria-label="图片放大预览">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
+    <img id="lightboxImg" src="" alt="预览图片" />
+  </div>
   <div class="toast" id="toast"></div>
 
   <script src="./study-tracker.js"></script>
@@ -1372,6 +1508,9 @@
     // ================= Q&A Section (Vercel + GitHub Issues) =================
     const qaForm = document.getElementById('qaForm');
     const qaText = document.getElementById('qaText');
+    const qaPreviewStrip = document.getElementById('qaPreviewStrip');
+    const qaFileInput = document.getElementById('qaFileInput');
+    const qaAddImgBtn = document.getElementById('qaAddImgBtn');
     const qaHp = document.getElementById('qaHp');
     const qaSubject = document.getElementById('qaSubject');
     const qaProblem = document.getElementById('qaProblem');
@@ -1385,10 +1524,117 @@
     const qaCountSolved = document.getElementById('qaCountSolved');
     const qaRefreshBtn = document.getElementById('qaRefreshBtn');
     const qaCopyBtn = document.getElementById('qaCopyBtn');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
 
     let qaItems = [];
     let qaFilter = 'all';
     let qaApiAvailable = true;
+    let qaPendingImages = [];
+
+    function openLightbox(src) {
+      lightboxImg.src = src;
+      lightbox.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightboxImg.src = '';
+    }
+
+    lightbox.addEventListener('click', e => {
+      if (e.target === lightbox || e.target === lightboxClose) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+    });
+
+    function renderQaPreviews() {
+      qaPreviewStrip.innerHTML = '';
+      qaPendingImages.forEach((im, idx) => {
+        const box = document.createElement('div');
+        box.className = 'qa-preview-item';
+        const img = document.createElement('img');
+        img.src = im.dataUrl;
+        img.alt = `待上传图片${idx + 1}`;
+        img.addEventListener('click', () => openLightbox(im.dataUrl));
+        const sizeTag = document.createElement('span');
+        sizeTag.className = 'qa-preview-size';
+        sizeTag.textContent = `${im.sizeKB}KB`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'qa-preview-del';
+        del.textContent = '×';
+        del.addEventListener('click', () => {
+          qaPendingImages.splice(idx, 1);
+          renderQaPreviews();
+        });
+        box.appendChild(img);
+        box.appendChild(sizeTag);
+        box.appendChild(del);
+        qaPreviewStrip.appendChild(box);
+      });
+    }
+
+    async function addQaFiles(fileList) {
+      if (!T || !T.compressImage) return;
+      const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+      if (files.length === 0) return;
+      for (const f of files) {
+        if (qaPendingImages.length >= 3) {
+          qaHint.textContent = '每条问题最多附 3 张图片';
+          qaHint.className = 'qa-hint err';
+          break;
+        }
+        try {
+          qaHint.textContent = '正在压缩图片…';
+          qaHint.className = 'qa-hint';
+          const out = await T.compressImage(f);
+          qaPendingImages.push(out);
+          renderQaPreviews();
+          qaHint.textContent = '';
+        } catch (err) {
+          qaHint.textContent = err.message || '图片处理失败';
+          qaHint.className = 'qa-hint err';
+        }
+      }
+    }
+
+    qaAddImgBtn.addEventListener('click', () => qaFileInput.click());
+    qaFileInput.addEventListener('change', async () => {
+      await addQaFiles(qaFileInput.files);
+      qaFileInput.value = '';
+    });
+    qaText.addEventListener('paste', async e => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const files = [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length > 0) await addQaFiles(files);
+    });
+    ['dragenter', 'dragover'].forEach(ev => {
+      qaForm.addEventListener(ev, e => {
+        e.preventDefault();
+        qaForm.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      qaForm.addEventListener(ev, e => {
+        e.preventDefault();
+        qaForm.classList.remove('dragover');
+      });
+    });
+    qaForm.addEventListener('drop', async e => {
+      if (e.dataTransfer && e.dataTransfer.files) {
+        await addQaFiles(e.dataTransfer.files);
+      }
+    });
 
     // Populate problem dropdown from PROBLEMS
     PROBLEMS.forEach(p => {
@@ -1440,6 +1686,15 @@
         return;
       }
 
+      const renderImgGrid = (imgs) => {
+        if (!Array.isArray(imgs) || imgs.length === 0) return '';
+        return `<div class="qa-images">${imgs.map((url, idx) => `
+          <button type="button" class="qa-img-thumb" data-zoom-src="${esc(url)}" title="点击放大">
+            <img src="${esc(url)}" alt="附图${idx + 1}" loading="lazy" />
+          </button>
+        `).join('')}</div>`;
+      };
+
       qaList.innerHTML = list.map(q => {
         const subj = ['physics', 'core', 'm2', 'other'].includes(q.subject) ? q.subject : 'other';
         const subjLabel = q.subjectLabel || SUBJECT_LABEL_MAP[subj] || '其他';
@@ -1451,7 +1706,8 @@
                   <span>回复 · ${esc(r.author || '老师')}</span>
                   <span class="qa-reply-time">${esc(formatShortDateTime(r.createdAt))}</span>
                 </div>
-                <div class="qa-reply-body">${esc(r.body)}</div>
+                ${r.body ? `<div class="qa-reply-body">${esc(r.body)}</div>` : ''}
+                ${renderImgGrid(r.images)}
               </div>
             `).join('')}</div>`
           : '';
@@ -1472,11 +1728,16 @@
                 ${q.url ? `<a class="qa-issue-link" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">#${esc(q.number)} ↗</a>` : ''}
               </div>
             </div>
-            <div class="qa-content">${esc(q.content)}</div>
+            ${q.content ? `<div class="qa-content">${esc(q.content)}</div>` : ''}
+            ${renderImgGrid(q.images)}
             ${repliesHtml}
           </article>
         `;
       }).join('');
+
+      qaList.querySelectorAll('[data-zoom-src]').forEach(btn => {
+        btn.addEventListener('click', () => openLightbox(btn.dataset.zoomSrc));
+      });
     }
 
     async function loadQuestions(silent = false) {
@@ -1553,13 +1814,13 @@
     qaForm.addEventListener('submit', async e => {
       e.preventDefault();
       const content = qaText.value.trim();
-      if (content.length < 2) {
-        qaHint.textContent = '再多写几个字再提交吧';
+      if (content.length < 2 && qaPendingImages.length === 0) {
+        qaHint.textContent = '请写几个字，或至少上传 1 张图片';
         qaHint.className = 'qa-hint err';
         return;
       }
       qaSendBtn.disabled = true;
-      qaHint.textContent = '正在发送…';
+      qaHint.textContent = qaPendingImages.length > 0 ? '正在上传图片并发送…' : '正在发送…';
       qaHint.className = 'qa-hint';
       const passcode = qaPasscode.value.trim();
       try {
@@ -1571,6 +1832,7 @@
             problemTitle: qaProblem.value,
             pageUrl: window.location.href,
             content,
+            images: qaPendingImages.map(im => im.dataUrl),
             passcode,
             website: qaHp.value,
           }),
@@ -1587,6 +1849,8 @@
         }
         if (passcode && T && T.savePasscode) T.savePasscode(passcode);
         qaText.value = '';
+        qaPendingImages = [];
+        renderQaPreviews();
         qaHint.textContent = '已提交！老师会收到通知并在回复后同步到这里。';
         qaHint.className = 'qa-hint ok';
         if (data.question) {

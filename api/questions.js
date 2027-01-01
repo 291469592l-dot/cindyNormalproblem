@@ -9,23 +9,37 @@ const LABEL_TO_SUBJECT = {
   '其他': { key: 'other', label: '其他' },
 };
 
+function extractImages(text) {
+  const images = [];
+  const imgRegex = /!\[[^\]]*\]\((https:\/\/[^)\s]+)\)/g;
+  const cleaned = text.replace(imgRegex, (_, url) => {
+    images.push(url);
+    return '';
+  }).trim();
+  return { cleaned, images };
+}
+
 function parseIssueBody(rawBody) {
   const text = String(rawBody || '').replace(/\r\n/g, '\n');
   const subjectMatch = text.match(/^\*\*学科\*\*：(.+)$/m);
   const problemMatch = text.match(/^\*\*相关题目\*\*：(.+)$/m);
   const parts = text.split(/\n---\n/);
 
-  let content = text.trim();
+  let rawContent = text.trim();
   if (parts.length >= 3) {
-    content = parts.slice(1, parts.length - 1).join('\n---\n').trim();
+    rawContent = parts.slice(1, parts.length - 1).join('\n---\n').trim();
   } else if (parts.length === 2) {
-    content = parts[1].replace(/<sub>[\s\S]*?<\/sub>/gi, '').trim();
+    rawContent = parts[1].replace(/<sub>[\s\S]*?<\/sub>/gi, '').trim();
   }
+
+  const { cleaned, images } = extractImages(rawContent);
+  const content = cleaned === '（见下方附图）' ? '' : cleaned;
 
   return {
     subjectText: subjectMatch ? subjectMatch[1].trim() : '',
     problemTitle: problemMatch ? problemMatch[1].trim() : '',
     content,
+    images,
   };
 }
 
@@ -85,12 +99,16 @@ module.exports = async function handler(req, res) {
             const cRes = await fetch(`${issue.comments_url}?per_page=20`, { headers });
             if (cRes.ok) {
               const rawComments = await cRes.json();
-              replies = (Array.isArray(rawComments) ? rawComments : []).map(c => ({
-                id: c.id,
-                author: (c.user && c.user.login) || '老师',
-                body: String(c.body || '').trim(),
-                createdAt: c.created_at,
-              }));
+              replies = (Array.isArray(rawComments) ? rawComments : []).map(c => {
+                const ex = extractImages(String(c.body || '').trim());
+                return {
+                  id: c.id,
+                  author: (c.user && c.user.login) || '老师',
+                  body: ex.cleaned,
+                  images: ex.images,
+                  createdAt: c.created_at,
+                };
+              });
             }
           } catch (_) {
             replies = [];
@@ -103,7 +121,8 @@ module.exports = async function handler(req, res) {
           subject: subj.key,
           subjectLabel: subj.label,
           problemTitle: parsed.problemTitle,
-          content: parsed.content || issue.title,
+          content: parsed.content || (parsed.images.length > 0 ? '' : issue.title),
+          images: parsed.images,
           status: issue.state === 'closed' ? 'solved' : 'open',
           createdAt: issue.created_at,
           closedAt: issue.closed_at,
